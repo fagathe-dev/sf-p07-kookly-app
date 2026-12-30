@@ -1,0 +1,151 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Recettes avec {{ ingredient.name }} : idées repas & conseils anti-gaspi{% endblock %}
+{% block meta_description %}Que cuisiner avec {{ ingredient.name|lower }} ? Découvrez {{ total }} recette{{ total > 1 ? 's' : '' }} maison, nos astuces de conservation au rayon {{ ingredient.aisle.label()|lower }} et les meilleures associations en cuisine.{% endblock %}
+{% block canonical %}{{ url('public_ingredient_show', {slug: ingredient.slug}) }}{% endblock %}
+{% block structured_data %}
+  <script type="application/ld+json">{{ breadcrumb_json_ld|raw }}</script>
+{% endblock %}
+
+{% block content %}
+<div class="kk-page">
+  {% include 'fragments/_breadcrumb.html.twig' with {breadcrumbs: breadcrumbs} only %}
+
+  <header class="kk-seo-hero">
+    <div class="kk-toolbar">
+      {{ ingredient_icon(ingredient.slug, ingredient.name, 'lg') }}
+      <div>
+        <p class="kk-kicker">
+          Rayon {{ ingredient.aisle.label() }}{% if ingredient.pantryStaple %} · Essentiel du placard{% endif %}
+        </p>
+        <h1>Que cuisiner avec {{ ingredient.name|lower }} ?</h1>
+      </div>
+    </div>
+
+    <p class="kk-lead">{{ editorial.intro }}</p>
+
+    {% set compatible_diets = ingredient.compatibleDiets %}
+    {% if compatible_diets is not empty %}
+      <div class="kk-badges" aria-label="Régimes compatibles avec cet ingrédient">
+        {% for diet in compatible_diets %}
+          {% if diet.isPublicBadge() and diet.publicSlug() %}
+            <a href="{{ path('public_diet_show', {slug: diet.publicSlug()}) }}" class="badge badge-secondary kk-badge-link">
+              Compatible {{ diet.label() }}
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="kk-toolbar">
+      <a href="{{ path('public_recipes', {ingredients: [ingredient.slug]}) }}" class="btn btn-primary btn-sm">
+        Croiser {{ ingredient.name|lower }} avec d’autres ingrédients →
+      </a>
+      {% if app.user %}
+        <a href="{{ path('app_pantry') }}" class="btn btn-outline-primary btn-sm">
+          Gérer dans mon frigo
+        </a>
+      {% else %}
+        <a href="{{ path('auth_register') }}" class="btn btn-outline-primary btn-sm">
+          Ajouter à mon frigo anti-gaspi
+        </a>
+      {% endif %}
+      <a href="{{ path('public_ingredients_index') }}#rayon-{{ ingredient.aisle.value|lower }}" class="btn btn-ghost-secondary btn-sm">
+        Voir le rayon {{ ingredient.aisle.label() }}
+      </a>
+    </div>
+  </header>
+
+  <div class="kk-grid-2">
+    <section class="card" aria-labelledby="ing-conservation-heading">
+      <div class="card-body kk-stack">
+        <h2 id="ing-conservation-heading">Conservation & réflexe anti-gaspi</h2>
+        <p class="kk-muted">{{ editorial.conservation }}</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="ing-tip-heading">
+      <div class="card-body kk-stack">
+        <h2 id="ing-tip-heading">Le tour de main en cuisine</h2>
+        <p class="kk-muted">{{ editorial.culinaryTip }}</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="kk-stack" aria-labelledby="ing-recipes-heading">
+    <div class="kk-section-head">
+      <h2 id="ing-recipes-heading">
+        {{ total }} recette{{ total > 1 ? 's' : '' }} mettant {{ ingredient.name|lower }} à l’honneur
+      </h2>
+      <a href="{{ path('public_recipes') }}" class="kk-link">Explorer tout le catalogue →</a>
+    </div>
+
+    {% if recipes is empty %}
+      <div class="card kk-empty">
+        <p class="kk-empty-title">Aucune recette publiée n’utilise encore cet ingrédient.</p>
+        <p class="kk-muted">Explorez les ingrédients voisins du rayon {{ ingredient.aisle.label() }} ci-dessous.</p>
+        <a href="{{ path('public_recipes') }}" class="btn btn-outline-primary btn-sm">Parcourir toutes nos recettes</a>
+      </div>
+    {% else %}
+      <div class="kk-recipe-grid">
+        {% for recipe in recipes %}
+          {% include 'components/_recipe_card.html.twig' with {
+            recipe: recipe,
+            badges: public_badges[recipe.id.toRfc4122()]|default([])
+          } only %}
+        {% endfor %}
+      </div>
+
+      {% include 'components/_pagination.html.twig' with {
+        route: 'public_ingredient_show',
+        route_params: {slug: ingredient.slug},
+        query_params: {},
+        page: page,
+        total_pages: total_pages
+      } %}
+    {% endif %}
+  </section>
+
+  {% if siblings is not empty %}
+    <section class="kk-stack" aria-labelledby="ing-siblings-heading">
+      <div class="kk-section-head">
+        <h2 id="ing-siblings-heading">À découvrir aussi au rayon {{ ingredient.aisle.label() }}</h2>
+        <a href="{{ path('public_ingredients_index') }}" class="kk-link">Tout l’index des ingrédients →</a>
+      </div>
+
+      <ul class="kk-ingredient-cloud">
+        {% for sibling in siblings %}
+          <li>
+            <a href="{{ path('public_ingredient_show', {slug: sibling.slug}) }}" class="kk-ingredient-pill">
+              {{ ingredient_icon(sibling.slug, '', 'sm') }}
+              <span>{{ sibling.name }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if related_guides is not empty %}
+    <section class="kk-stack" aria-labelledby="ing-guides-heading">
+      <div class="kk-section-head">
+        <h2 id="ing-guides-heading">Guides pratiques recommandés</h2>
+        <a href="{{ path('public_guides_index') }}" class="kk-link">Voir tous les guides →</a>
+      </div>
+
+      <div class="kk-guide-grid">
+        {% for guide in related_guides %}
+          <a href="{{ path('public_guide_show', {slug: guide.slug}) }}" class="kk-guide-card">
+            <div class="kk-guide-meta">
+              <span class="kk-kicker">{{ guide.emoji }} {{ guide.kicker }}</span>
+              <span>Lecture {{ guide.readingMinutes }} min</span>
+            </div>
+            <h3>{{ guide.title }}</h3>
+            <p class="kk-muted">{{ guide.lead }}</p>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

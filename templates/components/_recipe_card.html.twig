@@ -1,0 +1,69 @@
+{# Carte recette gourmande : visuel 16:10, durée flottante style food-delivery, régimes publics #}
+<article class="card kk-recipe-card" data-recipe-id="{{ recipe.id.toRfc4122() }}">
+  <a href="{{ path('public_recipe_show', {slug: recipe.slug}) }}" class="kk-recipe-card-media">
+    <div class="kk-recipe-image kk-recipe-image-{{ recipe.category.value|lower }}">
+      {% if recipe.imagePath %}
+        <img src="{{ asset(recipe.imagePath) }}" alt="{{ recipe.title }}" loading="lazy">
+      {% else %}
+        <span class="kk-recipe-image-fallback" aria-hidden="true">{{ recipe.category.fallbackEmoji() }}</span>
+      {% endif %}
+    </div>
+    {% if match is defined and match is not null %}
+      <span class="badge {{ match.isReady ? 'badge-success' : 'badge-primary' }} kk-match">
+        {{ match.label }}
+      </span>
+    {% endif %}
+    <span class="kk-time-pill" aria-label="Temps total {{ recipe.totalTimeMinutes }} minutes">
+      ⏱ {{ recipe.totalTimeMinutes }} min
+    </span>
+  </a>
+
+  <div class="card-body kk-recipe-card-body">
+    <span class="kk-recipe-card-cat">{{ recipe.category.fallbackEmoji() }} {{ recipe.category.singularLabel() }}</span>
+
+    <h3 class="kk-recipe-card-title">
+      <a href="{{ path('public_recipe_show', {slug: recipe.slug}) }}">{{ recipe.title }}</a>
+    </h3>
+
+    <div class="kk-recipe-card-meta">
+      <span>🔥 {{ recipe.kcalPerServing }} kcal/part</span>
+      <span>👨‍🍳 Diff. {{ recipe.difficulty }}/5</span>
+    </div>
+
+    {% if match is defined and match is not null and match.missing is not empty %}
+      {% set missing_names = match.missing|map(item => item.name) %}
+      <p class="kk-missing">
+        Il manque : {{ missing_names|slice(0, 3)|join(', ') }}{{ missing_names|length > 3 ? '…' : '' }}
+      </p>
+    {% endif %}
+
+    <div class="kk-badges">
+      {% if recipe.weightLoss %}
+        <span class="badge badge-info">Léger</span>
+      {% endif %}
+      {% for diet in badges|default([]) %}
+        {% if diet.isPublicBadge() %}
+          <span class="badge badge-secondary">{{ diet.label() }}</span>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if notebook is defined and notebook is not null %}
+      <div class="kk-recipe-card-footer">
+        <span class="badge {{ notebook.status.value == 'COOKED' ? 'badge-success' : 'badge-primary' }}">
+          {{ notebook.status.label() }}
+        </span>
+        {% if notebook.rating %}
+          <span class="kk-rating-small" aria-label="Note {{ notebook.rating }} sur 5">★ {{ notebook.rating }}/5</span>
+        {% endif %}
+        {% if notebook.tags is not empty %}
+          <span class="kk-tag-dots">
+            {% for tag in notebook.tags %}
+              <span class="kk-tag-dot" style="background-color: {{ tag.colorHex }}" title="{{ tag.label }}"></span>
+            {% endfor %}
+          </span>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</article>

@@ -1,0 +1,238 @@
+{% extends 'layouts/admin.html.twig' %}
+
+{% block title %}Administration — Référentiel d’ingrédients{% endblock %}
+{% block admin_title %}Ingrédients ({{ total }}){% endblock %}
+
+{% block content %}
+<div
+  class="kk-page"
+  data-kk-admin-ingredients
+  data-items="{{ items_json|json_encode|e('html_attr') }}"
+>
+  <header class="kk-page-header">
+    <div>
+      <h1>Référentiel d’ingrédients</h1>
+      <p class="kk-muted">
+        {{ total }} ingrédient{{ total > 1 ? 's' : '' }} · Le dictionnaire <code>public/data/ingredients-icons.json</code> est régénéré automatiquement à chaque modification.
+      </p>
+    </div>
+    <button type="button" class="btn btn-primary" data-kk-ing-new>
+      + Nouvel ingrédient
+    </button>
+  </header>
+
+  <section class="card" aria-label="Filtres du référentiel">
+    <form method="get" action="{{ path('admin_ingredients') }}" class="card-body kk-filters">
+      <div>
+        <label for="ing-q" class="visually-hidden">Rechercher un ingrédient</label>
+        <input
+          type="search"
+          id="ing-q"
+          name="q"
+          value="{{ search_query }}"
+          class="form-control"
+          placeholder="Nom ou slug…"
+        >
+      </div>
+
+      <div>
+        <label for="ing-aisle" class="visually-hidden">Rayon</label>
+        <select id="ing-aisle" name="aisle" class="form-select">
+          <option value="">Tous les rayons</option>
+          {% for aisle in aisles %}
+            <option value="{{ aisle.value }}" {{ current_aisle and current_aisle.value == aisle.value ? 'selected' : '' }}>
+              {{ aisle.label() }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label for="ing-staple" class="visually-hidden">Produit de placard</label>
+        <select id="ing-staple" name="staple" class="form-select">
+          <option value="">Frigo & placard</option>
+          <option value="1" {{ current_staple == '1' ? 'selected' : '' }}>Placard uniquement</option>
+          <option value="0" {{ current_staple == '0' ? 'selected' : '' }}>Hors placard</option>
+        </select>
+      </div>
+
+      <div class="kk-toolbar">
+        <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+        {% if search_query or current_aisle or current_staple != '' %}
+          <a href="{{ path('admin_ingredients') }}" class="btn btn-ghost">Réinitialiser</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <p class="kk-error" data-kk-ing-page-error hidden></p>
+
+  {% if items is empty %}
+    <div class="card kk-empty">
+      <p class="kk-empty-title">Aucun ingrédient ne correspond à ces filtres.</p>
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover kk-table">
+          <thead>
+            <tr>
+              <th scope="col">Ingrédient</th>
+              <th scope="col">Rayon</th>
+              <th scope="col">Régimes & indicateurs</th>
+              <th scope="col" class="kk-num">Recettes</th>
+              <th scope="col" class="kk-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ing in items %}
+              {% set id = ing.id.toRfc4122() %}
+              {% set usages = usage_counts[id]|default(0) %}
+              <tr data-ing-row="{{ id }}">
+                <td>
+                  <div class="kk-cell-ingredient">
+                    {{ ingredient_icon(ing.slug, ing.name, 'md', ing.icon) }}
+                    <span>
+                      <strong>{{ ing.name }}</strong>
+                      <small class="kk-muted kk-mono">{{ ing.slug }}{{ ing.pantryStaple ? ' · placard' : '' }}</small>
+                    </span>
+                  </div>
+                </td>
+                <td>{{ ing.aisle.label() }}</td>
+                <td>
+                  <div class="kk-badges">
+                    {% for diet in ing.compatibleDiets %}
+                      {% if diet.isPublicBadge() %}
+                        <span class="badge badge-secondary">{{ diet.label() }}</span>
+                      {% endif %}
+                    {% endfor %}
+                    {% for flag in ing.dietaryFlags %}
+                      <span class="badge badge-warning">{{ flag.label() }}</span>
+                    {% endfor %}
+                  </div>
+                </td>
+                <td class="kk-num">{{ usages }}</td>
+                <td class="kk-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" data-kk-ing-edit="{{ id }}">
+                    Modifier
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    data-kk-ing-delete="{{ id }}"
+                    data-ing-name="{{ ing.name }}"
+                    {{ usages > 0 ? 'title="Utilisé dans ' ~ usages ~ ' recette(s)"' : '' }}
+                  >
+                    Supprimer
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-body">
+        {% include 'components/_pagination.html.twig' with {
+          route: 'admin_ingredients',
+          page: page,
+          total_pages: total_pages
+        } %}
+      </div>
+    </div>
+  {% endif %}
+
+  <dialog class="kk-dialog kk-dialog-lg" data-kk-ing-dialog>
+    <form class="kk-form" data-kk-ing-form>
+      <div class="modal-header">
+        <h2 data-kk-ing-dialog-title>Nouvel ingrédient</h2>
+        <button type="button" class="btn btn-ghost btn-sm" data-kk-dialog-close aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="modal-body kk-form">
+        <input type="hidden" name="id" value="">
+
+        <div class="kk-grid-2">
+          <div class="kk-field">
+            <label for="form-ing-name" class="form-label">Nom</label>
+            <input type="text" id="form-ing-name" name="name" class="form-control" maxlength="120" required>
+          </div>
+          <div class="kk-field">
+            <label for="form-ing-slug" class="form-label">Slug (auto si vide)</label>
+            <input type="text" id="form-ing-slug" name="slug" class="form-control kk-mono" maxlength="140" pattern="[a-z0-9]+(?:-[a-z0-9]+)*">
+          </div>
+        </div>
+
+        <div class="kk-grid-2">
+          <div class="kk-field">
+            <label for="form-ing-aisle" class="form-label">Rayon magasin</label>
+            <select id="form-ing-aisle" name="aisle" class="form-select">
+              {% for aisle in aisles %}
+                <option value="{{ aisle.value }}">{{ aisle.label() }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="kk-field">
+            <span class="form-label">Produit de placard</span>
+            <label class="form-check form-switch">
+              <input type="checkbox" name="isPantryStaple" class="form-check-input" role="switch">
+              <span class="form-check-label">Sel, poivre, huile de base… (ignoré par le matching Frigo)</span>
+            </label>
+          </div>
+        </div>
+
+        <fieldset class="kk-fieldset">
+          <legend class="form-label">Régimes publics compatibles</legend>
+          <div class="kk-chips">
+            {% for diet in public_diets %}
+              <label class="form-check">
+                <input type="checkbox" name="compatibleDiets[]" value="{{ diet.value }}" class="form-check-input" checked>
+                <span class="form-check-label">{{ diet.label() }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <fieldset class="kk-fieldset">
+          <legend class="form-label">Indicateurs d’exclusion (déduction automatique Halal / Casher)</legend>
+          <div class="kk-chips">
+            {% for flag in flags %}
+              <label class="form-check">
+                <input type="checkbox" name="dietaryFlags[]" value="{{ flag.value }}" class="form-check-input">
+                <span class="form-check-label">{{ flag.label() }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <div class="kk-icon-editor">
+          <div class="kk-field">
+            <label for="form-ing-icon" class="form-label">Icône (emoji unique ou SVG inline <code>viewBox="0 0 64 64"</code>)</label>
+            <textarea
+              id="form-ing-icon"
+              name="icon"
+              rows="4"
+              class="form-control kk-mono"
+              placeholder="🥑 ou <svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 64 64&quot;>...</svg>"
+              spellcheck="false"
+            ></textarea>
+            <small class="kk-hint">Les balises script, gestionnaires on* et URLs externes sont refusés (protection XSS).</small>
+          </div>
+
+          <div class="kk-icon-preview" aria-live="polite">
+            <span class="form-label">Aperçu</span>
+            <div data-kk-ing-icon-preview></div>
+          </div>
+        </div>
+
+        <p class="kk-error" data-kk-ing-form-error hidden></p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-kk-dialog-close>Annuler</button>
+        <button type="submit" class="btn btn-primary" data-kk-ing-submit>Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+{% endblock %}

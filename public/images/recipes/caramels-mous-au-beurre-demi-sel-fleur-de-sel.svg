@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Caramels mous maison au beurre et fleur de sel (confiserie)">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FEF3C7"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" rx="24" fill="url(#bgGrad)"/>
+  <circle cx="130" cy="110" r="70" fill="#C2410C" opacity="0.08"/>
+  <circle cx="680" cy="390" r="95" fill="#C2410C" opacity="0.09"/>
+  
+        <ellipse cx="400" cy="360" rx="200" ry="34" fill="#00000014"/>
+        <rect x="260" y="240" width="95" height="95" rx="16" fill="#C2410C" stroke="#78350F" stroke-width="4"/>
+        <rect x="275" y="255" width="32" height="14" rx="7" fill="#FFFFFF55"/>
+        <rect x="365" y="255" width="95" height="95" rx="16" fill="#D97706" stroke="#78350F" stroke-width="4"/>
+        <rect x="380" y="270" width="32" height="14" rx="7" fill="#FFFFFF55"/>
+        <rect x="320" y="175" width="95" height="95" rx="16" fill="#F59E0B" stroke="#78350F" stroke-width="4"/>
+        <rect x="335" y="190" width="32" height="14" rx="7" fill="#FFFFFF66"/>
+        <circle cx="348" cy="218" r="4" fill="#FFFBEB"/>
+        <circle cx="378" cy="235" r="3.5" fill="#FFFBEB"/>
+        <circle cx="395" cy="212" r="3" fill="#FFFBEB"/>
+        <circle cx="425" cy="295" r="3.5" fill="#FFFBEB"/>
+      
+</svg>

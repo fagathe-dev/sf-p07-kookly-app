@@ -1,0 +1,163 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}{{ selection.title }}{% endblock %}
+{% block meta_description %}{{ selection.metaDescription }}{% endblock %}
+{% block canonical %}{{ url('public_selection_show', {slug: selection.slug}) }}{% endblock %}
+{% block structured_data %}
+  <script type="application/ld+json">{{ breadcrumb_json_ld|raw }}</script>
+{% endblock %}
+
+{% block content %}
+<div class="kk-page">
+  {% include 'fragments/_breadcrumb.html.twig' with {breadcrumbs: breadcrumbs} only %}
+
+  <header class="kk-seo-hero">
+    <div>
+      <p class="kk-kicker">{{ selection.emoji }} {{ selection.kicker }} · {{ total }} recette{{ total > 1 ? 's' : '' }}</p>
+      <h1>{{ selection.title }}</h1>
+    </div>
+
+    <p class="kk-lead">{{ selection.lead }}</p>
+
+    <ul class="kk-facts">
+      {% for point in selection.highlights %}
+        <li>✓ {{ point }}</li>
+      {% endfor %}
+    </ul>
+  </header>
+
+  <section class="card kk-filter-card" aria-label="Affiner la sélection">
+    <form method="get" action="{{ path('public_selection_show', {slug: selection.slug}) }}" class="card-body kk-filter-panel">
+      {% if selection.pantryMode %}
+        <input type="hidden" name="submitted" value="1">
+      {% endif %}
+
+      <div class="kk-field">
+        <label for="selection-ingredients" class="form-label">
+          {% if selection.pantryMode %}
+            🥫 Ingrédients dans mon placard &amp; mon frigo (ajoutez ou retirez selon votre stock)
+          {% else %}
+            Filtrer avec des ingrédients précis
+          {% endif %}
+        </label>
+        <select
+          id="selection-ingredients"
+          name="ingredients[]"
+          multiple
+          data-ds-autocomplete
+          data-ds-placeholder="Tapez un ingrédient à ajouter ou retirez une pastille (ex. œuf, riz, courgette, citron)…"
+        >
+          {% for ing in all_ingredients %}
+            <option
+              value="{{ ing.slug }}"
+              data-description="{{ ing.aisle.label() }}"
+              {% if ing.pantryStaple %}data-badge="Placard"{% endif %}
+              {{ ing.slug in selected_ingredients ? 'selected' : '' }}
+            >{{ ing.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="kk-filter-row">
+        <label for="selection-q" class="visually-hidden">Rechercher une recette</label>
+        <input
+          type="search"
+          id="selection-q"
+          name="q"
+          value="{{ search_query }}"
+          class="form-control kk-search"
+          placeholder="Mot-clé (ex. tarte, gratin, pates, creme)…"
+        >
+
+        <label for="selection-category" class="visually-hidden">Catégorie</label>
+        <select id="selection-category" name="category" class="form-select kk-select" data-select-inline>
+          <option value="">Toutes les catégories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.slug() }}" {{ current_category and current_category.value == cat.value ? 'selected' : '' }}>
+              {{ cat.label() }}
+            </option>
+          {% endfor %}
+        </select>
+
+        {% if not selection.onlyEasy %}
+          <label class="form-check">
+            <input type="checkbox" name="easy" value="1" class="form-check-input" {{ only_easy ? 'checked' : '' }}>
+            <span class="form-check-label">⚡ Facile &amp; rapide (≤ 35 min)</span>
+          </label>
+        {% endif %}
+
+        {% if not selection.onlyBudget %}
+          <label class="form-check">
+            <input type="checkbox" name="budget" value="1" class="form-check-input" {{ only_budget ? 'checked' : '' }}>
+            <span class="form-check-label">🪙 Petit budget</span>
+          </label>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary">
+          {{ selection.pantryMode ? 'Actualiser mon placard' : 'Filtrer' }}
+        </button>
+
+        <a href="{{ path('public_selection_show', {slug: selection.slug}) }}" class="btn btn-ghost">
+          Réinitialiser
+        </a>
+      </div>
+    </form>
+  </section>
+
+  {% if recipes is empty %}
+    <div class="card kk-empty">
+      <p class="kk-empty-title">Aucune recette ne correspond à ces critères.</p>
+      <p class="kk-muted">Essayez de retirer un filtre ou de réinitialiser la sélection.</p>
+      <a href="{{ path('public_selection_show', {slug: selection.slug}) }}" class="btn btn-outline-primary btn-sm">
+        Réinitialiser la sélection
+      </a>
+    </div>
+  {% else %}
+    <div class="kk-recipe-grid">
+      {% for recipe in recipes %}
+        {% set rec_id = recipe.id.toRfc4122() %}
+        {% include 'components/_recipe_card.html.twig' with {
+          recipe: recipe,
+          match: matches_by_id[rec_id]|default(null),
+          badges: public_badges[rec_id]|default([])
+        } only %}
+      {% endfor %}
+    </div>
+
+    {% include 'components/_pagination.html.twig' with {
+      route: 'public_selection_show',
+      route_params: {slug: selection.slug},
+      query_params: pagination_query,
+      page: page,
+      total_pages: total_pages
+    } %}
+  {% endif %}
+
+  <section class="kk-stack" aria-labelledby="selection-others-heading">
+    <div class="kk-section-head">
+      <h2 id="selection-others-heading">Autres sélections pré-filtrées &amp; régimes</h2>
+      <a href="{{ path('public_recipes') }}" class="kk-link">Tout le catalogue →</a>
+    </div>
+
+    <div class="kk-guide-grid">
+      {% for other in other_selections %}
+        <a href="{{ path('public_selection_show', {slug: other.slug}) }}" class="kk-guide-card">
+          <div class="kk-guide-meta">
+            <span class="kk-kicker">{{ other.emoji }} {{ other.kicker }}</span>
+          </div>
+          <h3>{{ other.label }}</h3>
+          <p class="kk-muted">{{ other.lead }}</p>
+        </a>
+      {% endfor %}
+    </div>
+
+    <div class="kk-pills">
+      {% for hub in diet_hubs %}
+        <a href="{{ path('public_diet_show', {slug: hub.slug}) }}" class="btn btn-outline-secondary btn-sm">
+          {{ hub.emoji }} {{ hub.label }}
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

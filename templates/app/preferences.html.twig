@@ -1,0 +1,274 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Mes préférences & mon compte{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div
+  class="kk-page"
+  data-kk-preferences-root
+  data-ingredients="{{ ingredients_json|json_encode|e('html_attr') }}"
+>
+  <header class="kk-page-header">
+    <div class="kk-profile-head">
+      {% if avatar_url %}
+        <img src="{{ avatar_url }}" alt="Avatar de {{ member.displayName }}" class="avatar avatar-lg">
+      {% endif %}
+      <div>
+        <p class="kk-kicker">@{{ member.username }}</p>
+        <h1>Préférences & sécurité du compte</h1>
+        <p class="kk-muted">{{ member.email }}</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="card kk-filter-card" aria-labelledby="prefs-diet-heading">
+    <form method="post" action="{{ path('app_preferences') }}" class="card-body kk-form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+      <input type="hidden" name="_section" value="preferences">
+
+      <h2 id="prefs-diet-heading">Préférences alimentaires persistantes</h2>
+
+      <div class="kk-pills" role="group" aria-label="Régimes par défaut">
+        {% for diet in all_diets %}
+          <label class="form-check">
+            <input
+              type="checkbox"
+              name="diets[]"
+              value="{{ diet.value }}"
+              class="form-check-input"
+              {{ diet.value in selected_diets ? 'checked' : '' }}
+            >
+            <span class="form-check-label">
+              {{ diet.label() }}
+              {% if not diet.isPublicBadge() %}
+                <small class="kk-muted">(filtre privé)</small>
+              {% endif %}
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+
+      <div class="kk-grid-2">
+        <div class="kk-field">
+          <label for="prefs-goal" class="form-label">Objectif nutritionnel</label>
+          <select id="prefs-goal" name="nutritionalGoal" class="form-select">
+            {% for goal in goals %}
+              <option value="{{ goal.value }}" {{ member.nutritionalGoal.value == goal.value ? 'selected' : '' }}>
+                {{ goal.label() }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="kk-field">
+          <label for="prefs-servings" class="form-label">Parts par défaut du foyer</label>
+          <input
+            type="number"
+            id="prefs-servings"
+            name="defaultServings"
+            class="form-control"
+            min="1"
+            max="12"
+            value="{{ member.defaultServings }}"
+            required
+          >
+        </div>
+      </div>
+
+      <div class="kk-field kk-autocomplete-danger">
+        <label for="prefs-banned-select" class="form-label">
+          Ingrédients bannis (exclus sur tout votre espace, même en Mode Invités)
+        </label>
+        <select
+          id="prefs-banned-select"
+          name="excludedIngredientIds[]"
+          multiple
+          data-ds-autocomplete
+          data-ds-placeholder="Rechercher un ingrédient à exclure (ex. arachide, coriandre, crevettes)…"
+        >
+          {% for ing in all_ingredients %}
+            <option
+              value="{{ ing.id.toRfc4122() }}"
+              data-description="{{ ing.aisle.label() }}"
+              {{ ing.id.toRfc4122() in excluded_ids ? 'selected' : '' }}
+            >{{ ing.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <button type="submit" class="btn btn-primary">Enregistrer mes préférences</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="prefs-tags-heading">
+    <div class="card-body kk-stack" data-kk-tag-manager>
+      <h2 id="prefs-tags-heading">Pastilles colorées du carnet</h2>
+
+      <ul class="kk-tag-list" data-kk-tag-list>
+        {% for tag in tags %}
+          <li data-tag-id="{{ tag.id.toRfc4122() }}">
+            <span class="kk-tag-dot" style="background-color: {{ tag.colorHex }}"></span>
+            <span>{{ tag.label }}</span>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              data-kk-tag-delete="{{ tag.id.toRfc4122() }}"
+              aria-label="Supprimer {{ tag.label }}"
+            >✕</button>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <form class="kk-tag-form" data-kk-tag-create-form>
+        <label for="pref-tag-label" class="visually-hidden">Nom de la nouvelle pastille</label>
+        <input
+          type="text"
+          id="pref-tag-label"
+          name="label"
+          class="form-control"
+          maxlength="40"
+          placeholder="Ex. Batch cooking, À refaire…"
+          required
+        >
+        <div class="kk-swatches" role="radiogroup" aria-label="Couleur">
+          {% for hex in tag_colors %}
+            <button
+              type="button"
+              class="kk-swatch {{ loop.first ? 'is-selected' : '' }}"
+              style="background-color: {{ hex }}"
+              data-kk-swatch="{{ hex }}"
+              aria-label="Couleur {{ hex }}"
+            ></button>
+          {% endfor %}
+        </div>
+        <input type="hidden" name="colorHex" value="{{ tag_colors[0] }}" data-kk-tag-color>
+        <button type="submit" class="btn btn-outline-primary btn-sm">Créer la pastille</button>
+      </form>
+      <p class="kk-error" data-kk-tag-error hidden></p>
+    </div>
+  </section>
+
+  <div class="kk-grid-2">
+    <section class="card" aria-labelledby="prefs-profile-heading">
+      <form method="post" action="{{ path('app_preferences') }}" enctype="multipart/form-data" class="card-body kk-form">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+        <input type="hidden" name="_section" value="profile">
+
+        <h2 id="prefs-profile-heading">Informations du profil</h2>
+
+        <div class="kk-field">
+          <label for="profile-username" class="form-label">Nom d’utilisateur</label>
+          <input type="text" id="profile-username" name="username" class="form-control" value="{{ member.username }}" required>
+        </div>
+
+        <div class="kk-field">
+          <label for="profile-firstname" class="form-label">Prénom</label>
+          <input type="text" id="profile-firstname" name="firstname" class="form-control" value="{{ member.firstname }}">
+        </div>
+
+        <div class="kk-field">
+          <label for="profile-lastname" class="form-label">Nom</label>
+          <input type="text" id="profile-lastname" name="lastname" class="form-control" value="{{ member.lastname }}">
+        </div>
+
+        <div class="kk-field">
+          <label for="profile-avatar" class="form-label">Photo de profil (JPEG, PNG, WebP · max 2 Mo)</label>
+          <input type="file" id="profile-avatar" name="avatar" class="form-control" accept="image/jpeg,image/png,image/webp">
+        </div>
+
+        <button type="submit" class="btn btn-outline-primary">Mettre à jour mon profil</button>
+      </form>
+    </section>
+
+    <div class="kk-stack">
+      <section class="card" aria-labelledby="prefs-email-heading">
+        <form method="post" action="{{ path('app_preferences') }}" class="card-body kk-form">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+          <input type="hidden" name="_section" value="email">
+
+          <h2 id="prefs-email-heading">Changer d’adresse e-mail</h2>
+          <p class="kk-muted">Adresse actuelle : <strong>{{ member.email }}</strong></p>
+
+          <div class="kk-field">
+            <label for="profile-email" class="form-label">Nouvelle adresse e-mail</label>
+            <input type="email" id="profile-email" name="email" class="form-control" required>
+          </div>
+
+          <button type="submit" class="btn btn-outline-primary">Envoyer le lien de confirmation</button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="prefs-password-heading">
+        <form method="post" action="{{ path('app_preferences') }}" class="card-body kk-form">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+          <input type="hidden" name="_section" value="password">
+
+          <h2 id="prefs-password-heading">Modifier mon mot de passe</h2>
+
+          <div class="kk-field">
+            <label for="pwd-current" class="form-label">Mot de passe actuel</label>
+            <input type="password" id="pwd-current" name="currentPassword" class="form-control" autocomplete="current-password" required>
+          </div>
+
+          <div class="kk-field">
+            <label for="pwd-next" class="form-label">Nouveau mot de passe</label>
+            <input type="password" id="pwd-next" name="newPassword" class="form-control" autocomplete="new-password" required>
+            <small class="kk-hint">8 caractères minimum, une majuscule, une minuscule et un chiffre.</small>
+          </div>
+
+          <div class="kk-field">
+            <label for="pwd-confirm" class="form-label">Confirmer le nouveau mot de passe</label>
+            <input type="password" id="pwd-confirm" name="confirmPassword" class="form-control" autocomplete="new-password" required>
+          </div>
+
+          <button type="submit" class="btn btn-outline-primary">Modifier le mot de passe</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <section class="card kk-danger-zone" aria-labelledby="prefs-delete-heading" data-kk-delete-account>
+    <div class="card-body kk-stack">
+      <div>
+        <h2 id="prefs-delete-heading">Supprimer mon compte</h2>
+        <p class="kk-muted">
+          Votre carnet, votre frigo, vos pastilles et votre planning seront définitivement supprimés.
+          Un code à 6 chiffres valable 10 minutes sera envoyé sur votre boîte e-mail.
+        </p>
+      </div>
+
+      <div>
+        <button type="button" class="btn btn-outline-danger" data-kk-delete-request>
+          Recevoir le code de suppression par e-mail
+        </button>
+      </div>
+
+      <form method="post" action="{{ path('app_preferences') }}" class="kk-form" data-kk-delete-confirm-form hidden>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+        <input type="hidden" name="_section" value="delete_confirm">
+
+        <div class="kk-field">
+          <label for="delete-otp-code" class="form-label">Code à 6 chiffres reçu par e-mail</label>
+          <input
+            type="text"
+            id="delete-otp-code"
+            name="code"
+            class="form-control kk-code-input"
+            inputmode="numeric"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            required
+          >
+        </div>
+        <div>
+          <button type="submit" class="btn btn-danger">Confirmer la suppression définitive</button>
+        </div>
+      </form>
+      <p class="kk-error" data-kk-delete-error hidden></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

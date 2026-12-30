@@ -1,0 +1,107 @@
+{% extends 'layouts/auth.html.twig' %}
+
+{% set auth_subtitle = 'Recettes sur mesure, frigo anti-gaspi et planning de la semaine.' %}
+
+{% block title %}Créer un compte{% endblock %}
+{% block auth_title %}Créer un compte{% endblock %}
+
+{% block content %}
+  {% if global_error %}
+    <div class="alert alert-soft-danger" role="alert">
+      <i class="ri-error-warning-line alert-icon" aria-hidden="true"></i>
+      <div class="alert-content">{{ global_error }}</div>
+    </div>
+  {% endif %}
+
+  <form method="post" action="{{ path('auth_register') }}" class="kk-form" novalidate>
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('auth_register') }}">
+
+    <div class="kk-field">
+      <label for="reg-username" class="form-label">Nom d'utilisateur</label>
+      <input
+        id="reg-username"
+        type="text"
+        name="username"
+        class="form-control{{ errors.username is defined ? ' is-invalid' }}"
+        value="{{ form.username }}"
+        autocomplete="username"
+        required
+      >
+      {% if errors.username is defined %}
+        <small class="kk-error">{{ errors.username }}</small>
+      {% else %}
+        <small class="kk-hint">3 caractères minimum (lettres, chiffres, points ou tirets).</small>
+      {% endif %}
+    </div>
+
+    <div class="kk-field">
+      <label for="reg-email" class="form-label">Adresse e-mail</label>
+      <input
+        id="reg-email"
+        type="email"
+        name="email"
+        class="form-control{{ errors.email is defined ? ' is-invalid' }}"
+        value="{{ form.email }}"
+        autocomplete="email"
+        required
+      >
+      {% if errors.email is defined %}
+        <small class="kk-error">{{ errors.email }}</small>
+      {% endif %}
+    </div>
+
+    <div class="kk-field">
+      <label for="reg-firstname" class="form-label">Prénom (facultatif)</label>
+      <input
+        id="reg-firstname"
+        type="text"
+        name="firstname"
+        class="form-control"
+        value="{{ form.firstname }}"
+        autocomplete="given-name"
+      >
+    </div>
+
+    <div class="kk-field">
+      <label for="reg-password" class="form-label">Mot de passe</label>
+      <input
+        id="reg-password"
+        type="password"
+        name="password"
+        class="form-control{{ errors.password is defined ? ' is-invalid' }}"
+        autocomplete="new-password"
+        required
+      >
+      {% if errors.password is defined %}
+        <small class="kk-error">{{ errors.password }}</small>
+      {% else %}
+        <small class="kk-hint">8 caractères minimum, avec une majuscule, une minuscule et un chiffre.</small>
+      {% endif %}
+    </div>
+
+    <div class="kk-field">
+      <label for="reg-confirm" class="form-label">Confirmation du mot de passe</label>
+      <input
+        id="reg-confirm"
+        type="password"
+        name="confirm_password"
+        class="form-control{{ errors.confirm_password is defined ? ' is-invalid' }}"
+        autocomplete="new-password"
+        required
+      >
+      {% if errors.confirm_password is defined %}
+        <small class="kk-error">{{ errors.confirm_password }}</small>
+      {% endif %}
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg kk-block">
+      Créer mon compte
+    </button>
+  </form>
+{% endblock %}
+
+{% block auth_footer %}
+  <footer class="auth-footer">
+    <p class="kk-muted">Déjà inscrit ? <a href="{{ path('auth_login') }}" class="kk-link">Se connecter</a></p>
+  </footer>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'layouts/admin.html.twig' %}
+
+{% block title %}Administration — Tableau de bord{% endblock %}
+{% block admin_title %}Tableau de bord{% endblock %}
+
+{% block content %}
+{% set total_recipes = max(1, stats.recipes.total) %}
+{% set published_count = max(1, stats.publishedCount) %}
+{% set max_top = stats.topIngredients is not empty ? max(1, stats.topIngredients[0].recipeCount) : 1 %}
+
+<div class="kk-page">
+  <header class="kk-page-header">
+    <div>
+      <h1>Tableau de bord</h1>
+      <p class="kk-muted">Vue d’ensemble du catalogue éditorial Kookly.</p>
+    </div>
+    <div class="kk-toolbar">
+      <a href="{{ path('admin_ingredients') }}" class="btn btn-outline-primary">Ingrédients</a>
+      <a href="{{ path('admin_recipe_new') }}" class="btn btn-primary">+ Nouvelle recette</a>
+    </div>
+  </header>
+
+  <section class="kk-stat-grid" aria-label="Chiffres clés">
+    <article class="card kk-stat">
+      <span class="kk-stat-label">Recettes totales</span>
+      <strong class="kk-stat-value">{{ stats.recipes.total }}</strong>
+    </article>
+    <article class="card kk-stat kk-stat-success">
+      <span class="kk-stat-label">Publiées</span>
+      <strong class="kk-stat-value">{{ stats.recipes.published }}</strong>
+    </article>
+    <article class="card kk-stat kk-stat-muted">
+      <span class="kk-stat-label">Brouillons</span>
+      <strong class="kk-stat-value">{{ stats.recipes.draft }}</strong>
+    </article>
+    <article class="card kk-stat">
+      <span class="kk-stat-label">Ingrédients référencés</span>
+      <strong class="kk-stat-value">{{ stats.ingredientCount }}</strong>
+    </article>
+  </section>
+
+  <div class="kk-grid-2">
+    <section class="card" aria-labelledby="admin-cat-heading">
+      <div class="card-body">
+        <h2 id="admin-cat-heading">Répartition par catégorie</h2>
+        <ul class="kk-bars">
+          {% for cat in categories %}
+            {% set count = stats.byCategory[cat.value]|default(0) %}
+            {% set pct = ((count / total_recipes) * 100)|round %}
+            <li>
+              <span>{{ cat.fallbackEmoji() }} {{ cat.label() }}</span>
+              <span class="kk-bar" aria-hidden="true">
+                <span style="inline-size: {{ pct }}%"></span>
+              </span>
+              <strong>{{ count }}</strong>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="admin-diet-heading">
+      <div class="card-body">
+        <h2 id="admin-diet-heading">Couverture des régimes publics</h2>
+        <p class="kk-muted">Part des {{ stats.publishedCount }} recettes publiées compatibles.</p>
+        <ul class="kk-bars">
+          {% for diet in public_diets %}
+            {% if diet.isPublicBadge() %}
+              {% set count = stats.dietCoverage[diet.value]|default(0) %}
+              {% set pct = stats.publishedCount > 0 ? ((count / published_count) * 100)|round : 0 %}
+              <li>
+                <span>{{ diet.label() }}</span>
+                <span class="kk-bar kk-bar-success" aria-hidden="true">
+                  <span style="inline-size: {{ pct }}%"></span>
+                </span>
+                <strong>{{ pct }} %</strong>
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="admin-top-heading">
+    <div class="card-body">
+      <h2 id="admin-top-heading">Top 10 des ingrédients utilisés</h2>
+      <ol class="kk-bars">
+        {% for item in stats.topIngredients %}
+          {% set pct = ((item.recipeCount / max_top) * 100)|round %}
+          <li>
+            <span>{{ item.name }}</span>
+            <span class="kk-bar" aria-hidden="true">
+              <span style="inline-size: {{ pct }}%"></span>
+            </span>
+            <strong>{{ item.recipeCount }} recettes</strong>
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Mayonnaise maison traditionnelle à la moutarde de Dijon (sans gluten, sans lactose)">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FEF9C3"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" rx="24" fill="url(#bgGrad)"/>
+  <circle cx="130" cy="110" r="70" fill="#CA8A04" opacity="0.08"/>
+  <circle cx="680" cy="390" r="95" fill="#CA8A04" opacity="0.09"/>
+  
+      <ellipse cx="400" cy="368" rx="190" ry="28" fill="#00000014"/>
+      <!-- Ceramic sauce bowl -->
+      <path d="M250 230 C250 335 315 368 400 368 C485 368 550 335 550 230 Z" fill="#FFFFFF" stroke="#52525B" stroke-width="5"/>
+      <ellipse cx="400" cy="230" rx="150" ry="34" fill="#F4F4F5" stroke="#52525B" stroke-width="4"/>
+      <!-- Sauce surface -->
+      <ellipse cx="400" cy="232" rx="132" ry="26" fill="#CA8A04"/>
+      <path d="M325 228 Q375 215 430 232 Q465 240 490 226" fill="none" stroke="#FFFFFF55" stroke-width="5" stroke-linecap="round"/>
+      <!-- Garnish specks -->
+      <circle cx="365" cy="230" r="5" fill="#166534"/>
+      <circle cx="425" cy="224" r="4" fill="#166534"/>
+      <circle cx="400" cy="240" r="4.5" fill="#FFFBEB"/>
+      <!-- Spoon -->
+      <line x1="470" y1="150" x2="565" y2="115" stroke="#71717A" stroke-width="12" stroke-linecap="round"/>
+      <ellipse cx="462" cy="154" rx="22" ry="12" transform="rotate(-20 462 154)" fill="#CA8A04" stroke="#71717A" stroke-width="3"/>
+    
+</svg>

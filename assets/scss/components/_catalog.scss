@@ -1,0 +1,594 @@
+// ==========================================================================
+// Catalogue culinaire (style 750g/Marmiton × Deliveroo), Frigo, Carnet & Profil
+// ==========================================================================
+
+@use '../abstracts' as *;
+
+.kk-public-hero {
+  display: grid;
+  gap: var(--ds-space-8);
+  padding: var(--ds-space-6);
+  border: 1px solid var(--kk-card-border);
+  border-radius: var(--kk-radius-hero);
+  background: var(--kk-gradient-hero);
+  box-shadow: var(--kk-shadow-soft);
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 3vw + 1rem, 3.1rem);
+    line-height: 1.08;
+  }
+
+  @include media-up(lg) {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+    align-items: center;
+    padding: var(--ds-space-10, 2.5rem);
+  }
+}
+
+// Barre de recherche pilule inspirée des apps de commande de repas
+.kk-search-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-1_5, 0.375rem) var(--ds-space-1_5, 0.375rem) var(--ds-space-1_5, 0.375rem) var(--ds-space-4);
+  border: 1px solid var(--kk-card-border);
+  border-radius: var(--ds-radius-full);
+  background: var(--kk-card-bg);
+  box-shadow: var(--kk-shadow-soft);
+  transition: effects(border-color, box-shadow);
+
+  &:focus-within {
+    border-color: var(--ds-color-primary);
+    box-shadow: var(--kk-shadow-hover);
+  }
+
+  input {
+    flex: 1;
+    min-inline-size: 0;
+    min-block-size: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--ds-color-on-surface);
+    font: inherit;
+    font-size: 1rem;
+    outline: none;
+  }
+
+  .btn {
+    border-radius: var(--ds-radius-full);
+    padding-inline: var(--ds-space-5, 1.25rem);
+    min-block-size: 2.85rem;
+  }
+}
+
+// Cartes de catégories façon rail food-delivery (Deliveroo / Uber Eats)
+.kk-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-4);
+
+  @include media-up(lg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.kk-cat-card {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3_5, 0.875rem);
+  padding: var(--ds-space-4);
+  border: 1px solid var(--kk-card-border);
+  border-radius: var(--kk-radius-card);
+  background: var(--kk-card-bg);
+  color: var(--ds-color-on-surface);
+  box-shadow: var(--kk-shadow-soft);
+  text-decoration: none;
+  transition: spatial(transform), effects(border-color, box-shadow);
+
+  &:hover {
+    border-color: var(--kk-card-border-hover);
+    box-shadow: var(--kk-shadow-hover);
+    transform: translateY(-3px);
+  }
+
+  h3 {
+    margin: 0 0 2px;
+    font-family: var(--kk-font-display);
+    font-size: 1.125rem;
+    line-height: 1.2;
+  }
+}
+
+.kk-cat-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  border-radius: var(--kk-radius-tile);
+  background: var(--ds-color-primary-container);
+  font-size: 1.65rem;
+}
+
+.kk-shuffle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+
+.kk-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border: 1px solid color-mix(in srgb, var(--ds-color-primary) 30%, transparent);
+  border-radius: var(--kk-radius-card);
+  background: var(--ds-color-primary-container);
+  color: var(--ds-color-on-primary-container);
+
+  span {
+    flex: 1;
+  }
+}
+
+.kk-filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+}
+
+.kk-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+
+.kk-search {
+  flex: 1 1 16rem;
+}
+
+.kk-select,
+.kk-filter-row > .custom-select,
+.kk-shuffle > .custom-select {
+  flex: 0 1 15.5rem;
+  inline-size: auto;
+  min-inline-size: 13.5rem;
+
+  @include media-down(sm) {
+    flex: 1 1 100%;
+  }
+}
+
+.kk-autocomplete-danger .autocomplete {
+  --ac-chip-bg: var(--ds-color-error-container);
+  --ac-chip-color: var(--ds-color-on-error-container);
+}
+
+.kk-autocomplete-row {
+  display: grid;
+  gap: var(--ds-space-3);
+  align-items: end;
+
+  @include media-up(md) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.kk-recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+  gap: var(--ds-space-6);
+
+  @include media-down(md) {
+    grid-template-columns: 1fr;
+    gap: var(--ds-space-5, 1.25rem);
+  }
+}
+
+.kk-recipe-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--kk-card-border);
+  transition: spatial(transform), effects(box-shadow, border-color);
+
+  &:hover {
+    border-color: var(--kk-card-border-hover);
+    box-shadow: var(--kk-shadow-hover);
+    transform: translateY(-4px);
+
+    .kk-recipe-image img {
+      transform: scale(1.05);
+    }
+  }
+
+  @include reduced-motion {
+    &:hover {
+      transform: none;
+
+      .kk-recipe-image img {
+        transform: none;
+      }
+    }
+  }
+}
+
+.kk-recipe-card-media {
+  position: relative;
+  display: block;
+}
+
+.kk-match {
+  position: absolute;
+  inset-block-start: var(--ds-space-3);
+  inset-inline-start: var(--ds-space-3);
+  border-radius: var(--ds-radius-full);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+// Pilule flottante durée sur la photo (façon Uber Eats / Deliveroo)
+.kk-time-pill {
+  position: absolute;
+  inset-block-end: var(--ds-space-3);
+  inset-inline-end: var(--ds-space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px var(--ds-space-2_5, 0.625rem);
+  border-radius: var(--ds-radius-full);
+  background: var(--kk-overlay-pill-bg);
+  color: var(--kk-overlay-pill-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: var(--ds-shadow-sm);
+  backdrop-filter: blur(8px);
+}
+
+.kk-recipe-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ds-space-2_5, 0.625rem);
+  padding: var(--ds-space-4) var(--ds-space-5, 1.25rem) var(--ds-space-5, 1.25rem);
+}
+
+.kk-recipe-card-cat {
+  color: var(--ds-color-primary);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.kk-recipe-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+  color: var(--ds-color-on-surface-variant);
+  font-size: 0.8125rem;
+  font-weight: 500;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.kk-recipe-card-title {
+  margin: 0;
+  font-family: var(--kk-font-display);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.28;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--ds-color-primary);
+    }
+  }
+}
+
+.kk-missing {
+  margin: 0;
+  padding: var(--ds-space-1_5, 0.375rem) var(--ds-space-2_5, 0.625rem);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-color-warning-container);
+  color: var(--ds-color-on-warning-container);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.kk-recipe-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  margin-block-start: auto;
+  padding-block-start: var(--ds-space-2);
+  border-block-start: 1px dashed var(--kk-card-border);
+}
+
+.kk-card-actions {
+  display: flex;
+  gap: var(--ds-space-1);
+}
+
+.kk-tag-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kk-tag-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: var(--ds-radius-full);
+  box-shadow: 0 0 0 2px var(--kk-card-bg);
+}
+
+.kk-rating-small {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--kk-amber);
+  font-weight: var(--ds-font-weight-bold);
+  font-size: 0.8125rem;
+}
+
+// --- Sélecteur d'ingrédients (chips + auto-complétion) -----------------------
+.kk-picker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+}
+
+.kk-picker-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-block-size: var(--ds-control-height-lg);
+  padding: var(--ds-space-2);
+  border: 1px solid var(--kk-card-border);
+  border-radius: var(--kk-radius-tile);
+  background: var(--kk-surface-warm);
+
+  &:focus-within {
+    @include focus-ring;
+  }
+}
+
+.kk-picker-chip-danger {
+  --chip-bg: var(--ds-color-error-container);
+  --chip-color: var(--ds-color-on-error-container);
+}
+
+.kk-chip-remove {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.kk-picker-input {
+  flex: 1 1 10rem;
+  min-inline-size: 8rem;
+  min-block-size: 2.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.kk-picker-suggestions {
+  position: absolute;
+  inset-block-start: calc(100% + 4px);
+  inset-inline: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  max-block-size: 16rem;
+  margin: 0;
+  padding: var(--ds-space-1);
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--kk-card-border);
+  border-radius: var(--kk-radius-tile);
+  background: var(--kk-card-bg);
+  box-shadow: var(--ds-shadow-lg);
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: var(--ds-space-2) var(--ds-space-3);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    background: none;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--ds-color-primary-container);
+    }
+  }
+}
+
+// --- Onboarding & Profil -----------------------------------------------------
+.kk-onboarding-card {
+  inline-size: min(100%, 42rem);
+}
+
+.kk-stepper-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+  margin: var(--ds-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ds-color-on-surface-variant);
+  font-size: 0.8125rem;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-1);
+  }
+
+  span {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-surface-container);
+    font-weight: var(--ds-font-weight-bold);
+  }
+
+  .active {
+    color: var(--ds-color-primary);
+    font-weight: var(--ds-font-weight-semibold);
+  }
+
+  .active span {
+    background: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+  }
+
+  .done span {
+    background: var(--ds-color-success-container);
+    color: var(--ds-color-on-success-container);
+  }
+}
+
+.kk-shortcut {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  min-block-size: 3.5rem;
+  padding: var(--ds-space-4);
+  border: 2px solid var(--kk-card-border);
+  border-radius: var(--kk-radius-card);
+  background: var(--kk-surface-warm);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  span {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &.is-selected {
+    border-color: var(--ds-color-primary);
+    background: var(--ds-color-primary-container);
+  }
+}
+
+.kk-goal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--ds-space-3);
+}
+
+.kk-goal {
+  display: grid;
+  place-items: center;
+  min-block-size: 4.5rem;
+  padding: var(--ds-space-3);
+  border: 2px solid var(--kk-card-border);
+  border-radius: var(--kk-radius-card);
+  background: var(--kk-surface-warm);
+  cursor: pointer;
+  text-align: center;
+
+  &.is-selected {
+    border-color: var(--ds-color-primary);
+    background: var(--ds-color-primary-container);
+    color: var(--ds-color-on-primary-container);
+  }
+}
+
+.kk-onboarding-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  padding-block-start: var(--ds-space-2);
+}
+
+.kk-profile-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+}
+
+.kk-danger-zone {
+  border-color: color-mix(in srgb, var(--ds-color-error) 35%, transparent);
+}
+
+.kk-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+    padding-inline-start: var(--ds-space-3);
+    border: 1px solid var(--kk-card-border);
+    border-radius: var(--ds-radius-full);
+    background: var(--kk-surface-warm);
+  }
+}
+
+.kk-tag-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+
+.kk-swatches {
+  display: flex;
+  gap: var(--ds-space-1);
+}
+
+.kk-swatch {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 2px solid var(--kk-card-bg);
+  border-radius: var(--ds-radius-full);
+  box-shadow: 0 0 0 1px var(--kk-card-border);
+  cursor: pointer;
+
+  &.is-selected {
+    box-shadow: 0 0 0 2px var(--ds-color-on-surface);
+  }
+}

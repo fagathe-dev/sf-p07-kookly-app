@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Caramel liquide maison pour flans, crèmes et crêpes">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" rx="24" fill="url(#bgGrad)"/>
+  <circle cx="130" cy="110" r="70" fill="#92400E" opacity="0.08"/>
+  <circle cx="680" cy="390" r="95" fill="#92400E" opacity="0.09"/>
+  
+        <ellipse cx="400" cy="375" rx="165" ry="28" fill="#00000014"/>
+        <!-- Glass jar -->
+        <rect x="305" y="185" width="190" height="185" rx="34" fill="#FFFFFFCC" stroke="#92400E" stroke-width="5"/>
+        <rect x="315" y="220" width="170" height="140" rx="26" fill="#92400E"/>
+        <!-- Gloss & drips -->
+        <path d="M315 228 Q350 250 385 228 Q420 258 455 232 Q475 245 485 228 L485 260 Q450 280 420 265 Q380 295 340 260 L315 265 Z" fill="#FFFFFF28"/>
+        <rect x="325" y="158" width="150" height="32" rx="10" fill="#D4D4D8" stroke="#71717A" stroke-width="4"/>
+        <!-- Wooden dipper / spoon -->
+        <line x1="455" y1="115" x2="395" y2="235" stroke="#92400E" stroke-width="12" stroke-linecap="round"/>
+        <path d="M395 230 C390 250 408 260 412 242 C416 226 400 220 395 230 Z" fill="#92400E"/>
+        <!-- Salt crystals -->
+        <circle cx="345" cy="250" r="3.5" fill="#FFFBEB"/>
+        <circle cx="445" cy="265" r="3" fill="#FFFBEB"/>
+      
+</svg>

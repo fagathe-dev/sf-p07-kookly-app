@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Sauce béchamel végétale sans gluten &amp; sans lactose">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F7FEE7"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" rx="24" fill="url(#bgGrad)"/>
+  <circle cx="130" cy="110" r="70" fill="#65A30D" opacity="0.08"/>
+  <circle cx="680" cy="390" r="95" fill="#65A30D" opacity="0.09"/>
+  
+      <ellipse cx="400" cy="370" rx="195" ry="28" fill="#00000014"/>
+      <!-- Pan handle -->
+      <line x1="495" y1="245" x2="615" y2="215" stroke="#52525B" stroke-width="18" stroke-linecap="round"/>
+      <!-- Saucepan body -->
+      <path d="M265 220 L505 220 L492 348 C488 364 470 372 450 372 L320 372 C300 372 282 364 278 348 Z" fill="#E4E4E7" stroke="#52525B" stroke-width="5"/>
+      <!-- Sauce inside -->
+      <ellipse cx="385" cy="220" rx="120" ry="26" fill="#65A30D"/>
+      <ellipse cx="365" cy="217" rx="52" ry="9" fill="#FFFFFF44"/>
+      <!-- Whisk -->
+      <line x1="335" y1="115" x2="385" y2="218" stroke="#71717A" stroke-width="10" stroke-linecap="round"/>
+      <ellipse cx="388" cy="218" rx="18" ry="10" fill="none" stroke="#52525B" stroke-width="3"/>
+      <!-- Steam -->
+      <path d="M415 168 Q405 140 420 118" fill="none" stroke="#71717A66" stroke-width="5" stroke-linecap="round"/>
+      <path d="M450 175 Q440 150 455 128" fill="none" stroke="#71717A66" stroke-width="5" stroke-linecap="round"/>
+    
+</svg>

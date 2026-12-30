@@ -1,0 +1,285 @@
+// ==========================================================================
+// Planning hebdomadaire, restes et liste de courses par rayon
+// ==========================================================================
+
+@use '../abstracts' as *;
+
+.kk-planning-layout {
+  display: grid;
+  gap: var(--ds-space-6);
+  align-items: start;
+
+  @include media-up(xl) {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+  }
+}
+
+.kk-planning-switch {
+  @include media-up(xl) {
+    display: none;
+  }
+}
+
+.kk-narrow-hidden {
+  @include media-down(xl) {
+    display: none;
+  }
+}
+
+.kk-planning-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-6);
+}
+
+.kk-planning-side {
+  @include media-up(xl) {
+    position: sticky;
+    inset-block-start: 5rem;
+    max-block-size: calc(100vh - 6rem);
+    overflow: auto;
+  }
+}
+
+.kk-week {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+}
+
+.kk-week-row {
+  display: grid;
+  grid-template-columns: 6.5rem repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-2);
+  align-items: stretch;
+
+  &.is-today .kk-week-day {
+    background: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+  }
+}
+
+.kk-week-head span {
+  padding-inline: var(--ds-space-3);
+  color: var(--ds-color-on-surface-variant);
+  font-size: 0.8125rem;
+  font-weight: var(--ds-font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.kk-week-day {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-radius: var(--kk-radius-tile);
+  background: var(--kk-card-bg);
+  border: 1px solid var(--kk-card-border);
+
+  small {
+    color: inherit;
+    opacity: 80%;
+  }
+}
+
+.kk-week-cell {
+  display: flex;
+  min-block-size: 5rem;
+}
+
+.kk-slot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-3);
+  border: 1px solid var(--kk-card-border);
+  border-radius: var(--kk-radius-tile);
+  background: var(--kk-card-bg);
+
+  &.is-leftover {
+    border-style: dashed;
+    background: var(--ds-color-warning-container);
+  }
+}
+
+.kk-slot-title {
+  color: inherit;
+  font-weight: var(--ds-font-weight-semibold);
+  line-height: 1.3;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--ds-color-primary);
+  }
+}
+
+.kk-slot-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  color: var(--ds-color-on-surface-variant);
+  font-size: 0.8125rem;
+}
+
+.kk-slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-1);
+  margin-block-start: auto;
+}
+
+.kk-slot-empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-block-size: 3.5rem;
+  border: 2px dashed var(--kk-card-border);
+  border-radius: var(--kk-radius-tile);
+  background: none;
+  color: var(--ds-color-on-surface-variant);
+  cursor: pointer;
+  transition: effects(border-color, color, background-color);
+
+  &:hover {
+    border-color: var(--ds-color-primary);
+    background: var(--ds-color-primary-container);
+    color: var(--ds-color-primary);
+  }
+}
+
+.kk-baking {
+  border-color: color-mix(in srgb, var(--kk-amber) 45%, transparent);
+}
+
+.kk-bakes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--ds-space-3);
+  margin-block-start: var(--ds-space-3);
+}
+
+.kk-shopping {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+  margin-block-start: var(--ds-space-3);
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+    min-block-size: 2.75rem;
+    padding: var(--ds-space-1) var(--ds-space-2);
+    border-radius: var(--ds-radius-sm);
+    cursor: pointer;
+
+    &.is-done .kk-shop-name {
+      color: var(--ds-color-on-surface-variant);
+      text-decoration: line-through;
+    }
+  }
+}
+
+.kk-shop-aisle h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin: 0 0 var(--ds-space-1);
+  color: var(--ds-color-primary);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.kk-shop-qty {
+  margin-inline-start: auto;
+  color: var(--ds-color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kk-in-stock-section {
+  padding: var(--ds-space-3);
+  border-radius: var(--kk-radius-tile);
+  background: var(--ds-color-success-container);
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+    color: var(--ds-color-on-success-container);
+    font-weight: var(--ds-font-weight-semibold);
+    cursor: pointer;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-1) var(--ds-space-2);
+  }
+}
+
+.kk-pick-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--ds-space-2);
+  max-block-size: 55vh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-3);
+    inline-size: 100%;
+    min-block-size: 3.25rem;
+    padding: var(--ds-space-2);
+    border: 1px solid var(--kk-card-border);
+    border-radius: var(--kk-radius-tile);
+    background: var(--kk-card-bg);
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+}
+
+@include media-down(md) {
+  .kk-week-head {
+    display: none;
+  }
+
+  .kk-week-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--ds-space-3);
+    border: 1px solid var(--kk-card-border);
+    border-radius: var(--kk-radius-card);
+    background: var(--kk-card-bg);
+  }
+
+  .kk-week-day {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: var(--ds-space-2);
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}

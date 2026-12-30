@@ -1,0 +1,149 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}{{ guide.title }}{% endblock %}
+{% block meta_description %}{{ guide.metaDescription }}{% endblock %}
+{% block canonical %}{{ canonical_url }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block structured_data %}
+  <script type="application/ld+json">{{ breadcrumb_json_ld|raw }}</script>
+  <script type="application/ld+json">{{ article_json_ld|raw }}</script>
+{% endblock %}
+
+{% block content %}
+<div class="kk-page">
+  {% include 'fragments/_breadcrumb.html.twig' with {breadcrumbs: breadcrumbs} only %}
+
+  <header class="kk-seo-hero">
+    <div>
+      <p class="kk-kicker">{{ guide.emoji }} {{ guide.kicker }} · Lecture {{ guide.readingMinutes }} min</p>
+      <h1>{{ guide.title }}</h1>
+    </div>
+    <p class="kk-lead">{{ guide.lead }}</p>
+  </header>
+
+  <div class="kk-article-layout">
+    <article class="card">
+      <div class="card-body kk-prose">
+        {% for section in guide.sections %}
+          <section id="{{ section.id }}" aria-labelledby="heading-{{ section.id }}">
+            <h2 id="heading-{{ section.id }}">{{ section.heading }}</h2>
+            {% for paragraph in section.paragraphs %}
+              <p>{{ paragraph }}</p>
+            {% endfor %}
+            <div class="kk-tip-box">
+              <strong>Astuce pratique :</strong> {{ section.tip }}
+            </div>
+          </section>
+        {% endfor %}
+      </div>
+    </article>
+
+    <aside class="kk-stack" aria-label="Sommaire et liens associés">
+      <div class="card">
+        <div class="card-body kk-stack">
+          <h2>Sommaire du guide</h2>
+          <ol class="kk-toc">
+            {% for section in guide.sections %}
+              <li><a href="#{{ section.id }}">{{ section.heading }}</a></li>
+            {% endfor %}
+          </ol>
+        </div>
+      </div>
+
+      {% if linked_categories is not empty or linked_diet_hubs is not empty %}
+        <div class="card">
+          <div class="card-body kk-stack">
+            <h2>Mettre en pratique</h2>
+
+            {% if linked_categories is not empty %}
+              <div class="kk-pills">
+                {% for cat in linked_categories %}
+                  <a href="{{ path('public_recipes_category', {category: cat.slug()}) }}" class="btn btn-outline-primary btn-sm">
+                    {{ cat.fallbackEmoji() }} {{ cat.label() }}
+                  </a>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            {% if linked_diet_hubs is not empty %}
+              <div class="kk-pills">
+                {% for hub in linked_diet_hubs %}
+                  <a href="{{ path('public_diet_show', {slug: hub.slug}) }}" class="btn btn-outline-secondary btn-sm">
+                    {{ hub.emoji }} {{ hub.label }}
+                  </a>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div>
+              {% if app.user %}
+                <a href="{{ path('app_pantry') }}" class="btn btn-primary btn-sm">Ouvrir mon frigo & planning →</a>
+              {% else %}
+                <a href="{{ path('auth_register') }}" class="btn btn-primary btn-sm">Créer mon espace cuisine gratuit →</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if linked_ingredients is not empty %}
+        <div class="card">
+          <div class="card-body kk-stack">
+            <h2>Ingrédients cités</h2>
+            <ul class="kk-ingredient-cloud">
+              {% for ing in linked_ingredients %}
+                <li>
+                  <a href="{{ path('public_ingredient_show', {slug: ing.slug}) }}" class="kk-ingredient-pill">
+                    {{ ingredient_icon(ing.slug, '', 'sm') }}
+                    <span>{{ ing.name }}</span>
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+
+  {% if featured_recipes is not empty %}
+    <section class="kk-stack" aria-labelledby="guide-recipes-heading">
+      <div class="kk-section-head">
+        <h2 id="guide-recipes-heading">Idées recettes pour passer à l’action</h2>
+        <a href="{{ path('public_recipes') }}" class="kk-link">Voir tout le catalogue →</a>
+      </div>
+
+      <div class="kk-recipe-grid">
+        {% for recipe in featured_recipes %}
+          {% include 'components/_recipe_card.html.twig' with {
+            recipe: recipe,
+            badges: public_badges[recipe.id.toRfc4122()]|default([])
+          } only %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if other_guides is not empty %}
+    <section class="kk-stack" aria-labelledby="guide-others-heading">
+      <div class="kk-section-head">
+        <h2 id="guide-others-heading">À lire également</h2>
+        <a href="{{ path('public_guides_index') }}" class="kk-link">Tous les guides →</a>
+      </div>
+
+      <div class="kk-guide-grid">
+        {% for other in other_guides %}
+          <a href="{{ path('public_guide_show', {slug: other.slug}) }}" class="kk-guide-card">
+            <div class="kk-guide-meta">
+              <span class="kk-kicker">{{ other.emoji }} {{ other.kicker }}</span>
+              <span>Lecture {{ other.readingMinutes }} min</span>
+            </div>
+            <h3>{{ other.title }}</h3>
+            <p class="kk-muted">{{ other.lead }}</p>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

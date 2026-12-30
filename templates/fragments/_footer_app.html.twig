@@ -1,0 +1,59 @@
+<footer class="kk-footer kk-no-print">
+  <div class="kk-footer-inner">
+    <div class="kk-footer-grid">
+      <div class="kk-footer-col">
+        {% include 'components/_logo.html.twig' with {size: 'sm'} only %}
+        <p class="kk-muted">
+          Cuisine maison chaleureuse, recettes faciles et pas chères à partir de votre placard, semainier intelligent et liste de courses par rayon.
+        </p>
+      </div>
+
+      <nav class="kk-footer-col" aria-label="Recettes par catégorie et thématique">
+        <h3>Recettes &amp; sélections</h3>
+        <ul>
+          <li><a href="{{ path('public_recipes') }}">Tout le catalogue</a></li>
+          <li><a href="{{ path('public_selection_show', {slug: 'dans-mon-placard'}) }}">Mode « Dans mon placard »</a></li>
+          <li><a href="{{ path('public_selection_show', {slug: 'faciles-et-rapides'}) }}">Recettes faciles &amp; rapides</a></li>
+          <li><a href="{{ path('public_selection_show', {slug: 'pas-cher-anti-gaspi'}) }}">Recettes pas chères &amp; anti-gaspi</a></li>
+          <li><a href="{{ path('public_recipes_category', {category: 'plats'}) }}">Plats</a> · <a href="{{ path('public_recipes_category', {category: 'desserts'}) }}">Desserts</a></li>
+        </ul>
+      </nav>
+
+      <nav class="kk-footer-col" aria-label="Régimes alimentaires et ingrédients">
+        <h3>Régimes &amp; pré-filtres</h3>
+        <ul>
+          <li><a href="{{ path('public_diet_show', {slug: 'vegan'}) }}">Recettes Vegan</a></li>
+          <li><a href="{{ path('public_diet_show', {slug: 'sans-gluten'}) }}">Recettes Sans gluten</a></li>
+          <li><a href="{{ path('public_diet_show', {slug: 'sans-porc'}) }}">Recettes Sans porc (Halal)</a></li>
+          <li><a href="{{ path('public_diet_show', {slug: 'sans-lactose'}) }}">Recettes Sans lactose</a></li>
+          <li><a href="{{ path('public_diet_show', {slug: 'recettes-legeres'}) }}">Assiettes légères</a></li>
+          <li><a href="{{ path('public_ingredients_index') }}">Index des ingrédients</a></li>
+        </ul>
+      </nav>
+
+      <nav class="kk-footer-col" aria-label="Guides pratiques cuisine">
+        <h3>Guides pratiques</h3>
+        <ul>
+          <li><a href="{{ path('public_guides_index') }}">Tous nos guides cuisine</a></li>
+          <li><a href="{{ path('public_guide_show', {slug: 'cuisine-anti-gaspi-frigo'}) }}">Cuisiner anti-gaspi avec son frigo</a></li>
+          <li><a href="{{ path('public_guide_show', {slug: 'planifier-repas-semaine'}) }}">Planifier ses menus de la semaine</a></li>
+          <li><a href="{{ path('public_guide_show', {slug: 'liste-de-courses-par-rayon'}) }}">Liste de courses par rayon</a></li>
+          <li><a href="{{ path('public_guide_show', {slug: 'substitutions-en-cuisine'}) }}">Substitutions en cuisine</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="kk-footer-bottom">
+      <span class="kk-muted">© {{ 'now'|date('Y') }} {{ APP_NAME }} — Cuisiner mieux, gaspiller moins.</span>
+      <nav class="kk-toolbar" aria-label="Liens utilitaires">
+        <a href="{{ path('public_sitemap') }}" class="kk-link">Plan du site XML</a>
+        {% if app.user %}
+          <a href="{{ path('app_pantry') }}" class="kk-link">Mon frigo</a>
+        {% else %}
+          <a href="{{ path('auth_login') }}" class="kk-link">Se connecter</a>
+          <a href="{{ path('auth_register') }}" class="kk-link">S’inscrire</a>
+        {% endif %}
+      </nav>
+    </div>
+  </div>
+</footer>

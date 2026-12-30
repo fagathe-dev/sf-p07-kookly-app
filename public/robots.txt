@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /mon-espace/
+Disallow: /admin
+Disallow: /api/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-email
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /confirm-email-change
+
+Sitemap: /sitemap.xml

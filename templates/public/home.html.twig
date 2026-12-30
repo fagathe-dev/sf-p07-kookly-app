@@ -1,0 +1,157 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Recettes gourmandes du quotidien, frigo anti-gaspi & planning repas{% endblock %}
+{% block meta_description %}Découvrez {{ published_total }} recettes généreuses et équilibrées filtrables par régime alimentaire, cuisinez ce qu’il y a dans votre frigo et générez votre liste de courses par rayon.{% endblock %}
+{% block canonical %}{{ url('public_home') }}{% endblock %}
+
+{% block content %}
+<div class="kk-page">
+  <section class="kk-public-hero">
+    <div class="kk-stack">
+      <div>
+        <p class="kk-kicker">🍳 Cuisine maison · Anti-gaspi · {{ published_total }} recettes</p>
+        <h1>Qu’est-ce qu’on mijote de bon aujourd’hui ?</h1>
+      </div>
+
+      <p class="kk-lead">
+        Des plats généreux prêts en quelques gestes, les doses ajustées à votre tablée et un Mode Cuisine plein écran.
+        Ouvrez votre frigo, Kookly s’occupe du menu et de la liste de courses.
+      </p>
+
+      <form method="get" action="{{ path('public_recipes') }}" class="kk-search-pill" role="search">
+        <label for="home-search" class="visually-hidden">Rechercher une recette ou un ingrédient</label>
+        <span aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          id="home-search"
+          name="q"
+          placeholder="Un plat, une envie, un ingrédient (curry, lasagnes, citron, chocolat)…"
+        >
+        <button type="submit" class="btn btn-primary">Trouver une recette</button>
+      </form>
+
+      <div class="kk-pills kk-scroll-x" aria-label="Envies & pré-filtres rapides">
+        <a href="{{ path('public_selection_show', {slug: 'dans-mon-placard'}) }}" class="btn btn-outline-primary btn-sm">
+          🥫 Dans mon placard
+        </a>
+        <a href="{{ path('public_selection_show', {slug: 'faciles-et-rapides'}) }}" class="btn btn-outline-secondary btn-sm">
+          ⚡ Faciles &amp; rapides
+        </a>
+        <a href="{{ path('public_selection_show', {slug: 'pas-cher-anti-gaspi'}) }}" class="btn btn-outline-secondary btn-sm">
+          🪙 Pas cher &amp; anti-gaspi
+        </a>
+        <a href="{{ path('public_diet_show', {slug: 'vegan'}) }}" class="btn btn-outline-secondary btn-sm">
+          🌱 Vegan
+        </a>
+        <a href="{{ path('public_diet_show', {slug: 'sans-gluten'}) }}" class="btn btn-outline-secondary btn-sm">
+          🌾 Sans gluten
+        </a>
+        <a href="{{ path('public_diet_show', {slug: 'sans-porc'}) }}" class="btn btn-outline-secondary btn-sm">
+          🍲 Sans porc (Halal)
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body kk-stack">
+        <div>
+          <p class="kk-kicker">🥕 Mon espace cuisine gratuit</p>
+          <h2>Cuisiner maison aussi simple que commander</h2>
+        </div>
+        <ul class="kk-facts">
+          <li>🥗 <strong>Frigo anti-gaspi</strong> · recettes 100 % prêtes</li>
+          <li>📅 <strong>Semainier</strong> · gestion maline des restes</li>
+          <li>🛒 <strong>Courses par rayon</strong> & feuille de frigo A4</li>
+        </ul>
+        <div class="kk-toolbar">
+          {% if app.user %}
+            <a href="{{ path('app_pantry') }}" class="btn btn-primary">Ouvrir mon frigo</a>
+            <a href="{{ path('app_meal_plan') }}" class="btn btn-outline-primary">Mon planning</a>
+          {% else %}
+            <a href="{{ path('auth_register') }}" class="btn btn-primary">Créer mon carnet gratuit</a>
+            <a href="{{ path('auth_login') }}" class="btn btn-outline-secondary">Me connecter</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kk-stack" aria-labelledby="home-categories-heading">
+    <div class="kk-section-head">
+      <h2 id="home-categories-heading">À la carte par envie</h2>
+      <a href="{{ path('public_recipes') }}" class="kk-link">Explorer les {{ published_total }} recettes →</a>
+    </div>
+
+    <div class="kk-cat-grid">
+      {% for cat in categories %}
+        <a href="{{ path('public_recipes_category', {category: cat.slug()}) }}" class="kk-cat-card">
+          <span class="kk-cat-icon" aria-hidden="true">{{ cat.fallbackEmoji() }}</span>
+          <div>
+            <h3>{{ cat.label() }}</h3>
+            <p class="kk-muted">{{ category_counts[cat.value]|default(0) }} recettes</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="kk-stack" aria-labelledby="home-featured-heading">
+    <div class="kk-section-head">
+      <h2 id="home-featured-heading">Fraîchement sorties des fourneaux</h2>
+      <a href="{{ path('public_recipes') }}" class="btn btn-outline-primary btn-sm">Tout voir</a>
+    </div>
+
+    <div class="kk-recipe-grid">
+      {% for recipe in featured %}
+        {% include 'components/_recipe_card.html.twig' with {
+          recipe: recipe,
+          badges: public_badges[recipe.id.toRfc4122()]|default([])
+        } only %}
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if popular_ingredients is not empty %}
+    <section class="kk-stack" aria-labelledby="home-ingredients-heading">
+      <div class="kk-section-head">
+        <h2 id="home-ingredients-heading">Cuisiner à partir d’un ingrédient phare</h2>
+        <a href="{{ path('public_ingredients_index') }}" class="kk-link">Explorer tout le garde-manger →</a>
+      </div>
+
+      <ul class="kk-ingredient-cloud">
+        {% for row in popular_ingredients %}
+          <li>
+            <a href="{{ path('public_ingredient_show', {slug: row.ingredient.slug}) }}" class="kk-ingredient-pill">
+              {{ ingredient_icon(row.ingredient.slug, '', 'sm') }}
+              <span>{{ row.ingredient.name }}</span>
+              <small>({{ row.recipeCount }})</small>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if guides is defined and guides is not empty %}
+    <section class="kk-stack" aria-labelledby="home-guides-heading">
+      <div class="kk-section-head">
+        <h2 id="home-guides-heading">Guides pratiques & astuces anti-gaspi</h2>
+        <a href="{{ path('public_guides_index') }}" class="kk-link">Lire tous nos dossiers →</a>
+      </div>
+
+      <div class="kk-guide-grid">
+        {% for guide in guides %}
+          <a href="{{ path('public_guide_show', {slug: guide.slug}) }}" class="kk-guide-card">
+            <div class="kk-guide-meta">
+              <span class="kk-kicker">{{ guide.emoji }} {{ guide.kicker }}</span>
+              <span>Lecture {{ guide.readingMinutes }} min</span>
+            </div>
+            <h3>{{ guide.title }}</h3>
+            <p class="kk-muted">{{ guide.lead }}</p>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

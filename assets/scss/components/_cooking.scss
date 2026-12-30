@@ -1,0 +1,204 @@
+// ==========================================================================
+// Mode Cuisine plein écran (couleurs via tokens --kk-cooking-*)
+// ==========================================================================
+
+@use '../abstracts' as *;
+
+.kk-cooking {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: var(--kk-cooking-bg);
+  color: var(--kk-cooking-text);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.kk-cooking-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4) var(--ds-space-6);
+  border-block-end: 1px solid var(--kk-cooking-surface);
+
+  h2 {
+    margin: 0;
+    color: inherit;
+    font-size: 1.25rem;
+  }
+}
+
+.kk-cooking-kicker {
+  margin: 0;
+  color: var(--kk-cooking-accent);
+  font-size: 0.8125rem;
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.kk-cooking-status {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+
+.kk-cooking-close {
+  --btn-color: var(--kk-cooking-subtle);
+}
+
+.kk-cooking-body {
+  display: grid;
+  flex: 1;
+  gap: var(--ds-space-6);
+  padding: var(--ds-space-4) var(--ds-space-4) 6rem;
+
+  @include media-up(lg) {
+    grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 1fr);
+    gap: var(--ds-space-8);
+    padding: var(--ds-space-8);
+  }
+}
+
+.kk-cooking-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-6);
+}
+
+.kk-progress {
+  block-size: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--ds-radius-full);
+  background: var(--kk-cooking-surface);
+
+  span {
+    display: block;
+    block-size: 100%;
+    background: linear-gradient(90deg, var(--kk-indigo-accent), var(--kk-cooking-accent));
+    transition: spatial(inline-size);
+  }
+}
+
+.kk-cooking-step-count {
+  margin: 0;
+  color: var(--kk-cooking-accent);
+  font-weight: var(--ds-font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.kk-cooking-instruction {
+  max-inline-size: 40ch;
+  margin: 0;
+  font-size: clamp(1.5rem, 2.4vw + 1rem, 2.75rem);
+  font-weight: var(--ds-font-weight-semibold);
+  line-height: 1.3;
+}
+
+.kk-cooking-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+  margin-block-start: auto;
+
+  .btn-outline-primary {
+    --btn-color: var(--kk-cooking-outline);
+    --btn-border-color: var(--kk-indigo-accent);
+  }
+
+  @include media-down(md) {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 2;
+    padding: var(--ds-space-3) var(--ds-space-4) calc(var(--ds-space-3) + env(safe-area-inset-bottom));
+    background: var(--kk-cooking-bg);
+    border-block-start: 1px solid var(--kk-cooking-surface);
+  }
+}
+
+.kk-cooking-keys {
+  margin: 0;
+  color: var(--kk-cooking-muted);
+  font-size: 0.8125rem;
+}
+
+.kk-cooking-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-6);
+}
+
+.kk-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-6);
+  border: 1px solid var(--kk-cooking-border);
+  border-radius: var(--kk-radius-card);
+  background: var(--kk-cooking-surface);
+
+  &.is-running {
+    border-color: var(--kk-amber);
+  }
+
+  &.is-done {
+    border-color: var(--kk-emerald);
+  }
+}
+
+.kk-timer-display {
+  margin: 0;
+  color: var(--kk-cooking-timer);
+  font-family: var(--ds-font-mono);
+  font-size: 3rem;
+  font-weight: var(--ds-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.kk-timer-presets,
+.kk-timer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ds-space-2);
+}
+
+.kk-cooking-ingredients {
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-3);
+    min-block-size: 2.75rem;
+    padding: var(--ds-space-3);
+    border-radius: var(--kk-radius-tile);
+    background: var(--kk-cooking-surface);
+    cursor: pointer;
+
+    &.is-done {
+      opacity: 55%;
+      text-decoration: line-through;
+    }
+  }
+}
+
+.kk-cooking-alt {
+  color: var(--kk-cooking-accent);
+  font-style: italic;
+}

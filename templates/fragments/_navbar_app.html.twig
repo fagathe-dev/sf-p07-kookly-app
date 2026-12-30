@@ -1,0 +1,221 @@
+{% set route = app.request.attributes.get('_route') ?? '' %}
+
+<header class="kk-navbar kk-no-print">
+  <div class="kk-navbar-inner">
+    <div class="kk-navbar-start">
+      <button
+        type="button"
+        class="btn btn-icon btn-ghost-secondary kk-menu-toggle"
+        data-kk-drawer-open
+        aria-expanded="false"
+        aria-controls="kk-mega-menu"
+        aria-label="Ouvrir le menu"
+      >
+        <i class="ri-menu-line" data-kk-toggle-icon aria-hidden="true"></i>
+      </button>
+
+      <a href="{{ path('public_home') }}" class="kk-brand" aria-label="{{ APP_NAME }} — accueil">
+        {% include 'components/_logo.html.twig' only %}
+      </a>
+    </div>
+
+    <div class="kk-navbar-actions">
+      {% if app.user %}
+        <a
+          href="{{ path('app_preferences') }}"
+          class="kk-account-pill"
+          title="Accéder à mon compte ({{ app.user.displayName }})"
+        >
+          {% if app.user.avatarPath %}
+            <img src="{{ asset(app.user.avatarPath) }}" alt="" class="kk-account-avatar">
+          {% else %}
+            <span class="kk-account-initial" aria-hidden="true">
+              {{ app.user.displayName|slice(0, 1)|upper }}
+            </span>
+          {% endif %}
+          <span class="kk-account-label kk-hide-mobile">{{ app.user.displayName }}</span>
+        </a>
+
+        <form method="post" action="{{ path('auth_logout') }}">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+          <button
+            type="submit"
+            class="btn btn-icon btn-ghost-secondary btn-sm"
+            aria-label="Se déconnecter"
+            title="Se déconnecter"
+          >
+            <i class="ri-logout-box-r-line" aria-hidden="true"></i>
+          </button>
+        </form>
+      {% else %}
+        <div class="kk-auth-bar">
+          <a href="{{ path('auth_login') }}" class="kk-auth-signin">Se connecter</a>
+          <span class="kk-auth-divider" aria-hidden="true">|</span>
+          <a href="{{ path('auth_register') }}" class="btn btn-primary btn-sm">S’inscrire</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<div class="kk-drawer-overlay kk-no-print" data-kk-drawer-overlay></div>
+
+<aside
+  class="kk-megamenu kk-no-print"
+  id="kk-mega-menu"
+  data-kk-drawer
+  aria-label="Menu général Kookly"
+  hidden
+>
+  <div class="kk-megamenu-inner">
+    <form method="get" action="{{ path('public_recipes') }}" class="kk-search-pill kk-megamenu-search" role="search">
+      <label for="megamenu-q" class="visually-hidden">Rechercher une recette ou un ingrédient</label>
+      <i class="ri-search-line" aria-hidden="true"></i>
+      <input
+        type="search"
+        id="megamenu-q"
+        name="q"
+        placeholder="Je cherche une recette, un ingrédient, une idée…"
+      >
+      <button type="submit" class="btn btn-primary btn-sm">Rechercher</button>
+    </form>
+
+    <div class="kk-megamenu-grid {{ app.user ? 'has-member-col' : '' }}">
+      <div class="kk-megamenu-col">
+        <div class="kk-megamenu-group">
+          <p class="kk-megamenu-heading">Recettes par catégorie</p>
+          <ul class="kk-megamenu-list">
+            <li><a href="{{ path('public_recipes') }}" class="{{ route == 'public_recipes' ? 'active' : '' }}">Toutes les recettes</a></li>
+            <li><a href="{{ path('public_recipes_category', {category: 'entrees'}) }}">Entrées</a></li>
+            <li><a href="{{ path('public_recipes_category', {category: 'plats'}) }}">Plats</a></li>
+            <li><a href="{{ path('public_recipes_category', {category: 'desserts'}) }}">Gâteaux &amp; Desserts</a></li>
+            <li><a href="{{ path('public_recipes_category', {category: 'boulangerie'}) }}">Pâtes &amp; Boulangerie</a></li>
+          </ul>
+        </div>
+
+        <div class="kk-megamenu-group">
+          <p class="kk-megamenu-heading">Recettes par thématique</p>
+          <ul class="kk-megamenu-list">
+            <li><a href="{{ path('public_selection_show', {slug: 'faciles-et-rapides'}) }}">⚡ Recettes faciles et rapides</a></li>
+            <li><a href="{{ path('public_selection_show', {slug: 'pas-cher-anti-gaspi'}) }}">🪙 Recettes pas chères &amp; anti-gaspi</a></li>
+            <li><a href="{{ path('public_selection_show', {slug: 'dans-mon-placard'}) }}">🥫 Mode « Dans mon placard »</a></li>
+            <li><a href="{{ path('public_diet_show', {slug: 'recettes-legeres'}) }}">✨ Assiettes légères &amp; healthy</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="kk-megamenu-col">
+        <div class="kk-megamenu-group">
+          <p class="kk-megamenu-heading">Recettes par régime</p>
+          <ul class="kk-megamenu-list">
+            <li><a href="{{ path('public_diet_show', {slug: 'vegan'}) }}">Recettes Vegan</a></li>
+            <li><a href="{{ path('public_diet_show', {slug: 'sans-gluten'}) }}">Recettes Sans gluten</a></li>
+            <li><a href="{{ path('public_diet_show', {slug: 'sans-porc'}) }}">Recettes Sans porc (Halal)</a></li>
+            <li><a href="{{ path('public_diet_show', {slug: 'sans-lactose'}) }}">Recettes Sans lactose</a></li>
+            <li><a href="{{ path('public_diet_show', {slug: 'sans-legumineuses'}) }}">Recettes Sans légumineuses</a></li>
+            <li><a href="{{ path('public_diet_show', {slug: 'sans-champignons'}) }}">Recettes Sans champignons</a></li>
+            <li><a href="{{ path('public_diets_index') }}">Tous les profils alimentaires →</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="kk-megamenu-col">
+        <div class="kk-megamenu-group">
+          <p class="kk-megamenu-heading">Garde-manger &amp; rayons</p>
+          <ul class="kk-megamenu-list">
+            <li><a href="{{ path('public_ingredients_index') }}">Index des ingrédients</a></li>
+            <li><a href="{{ path('public_ingredients_index') }}#rayon-produce">Fruits &amp; légumes</a></li>
+            <li><a href="{{ path('public_ingredients_index') }}#rayon-pantry">Essentiels du placard</a></li>
+          </ul>
+        </div>
+
+        <div class="kk-megamenu-group">
+          <p class="kk-megamenu-heading">Conseils &amp; Astuces</p>
+          <ul class="kk-megamenu-list">
+            <li><a href="{{ path('public_guide_show', {slug: 'cuisine-anti-gaspi-frigo'}) }}">Cuisiner anti-gaspi avec son frigo</a></li>
+            <li><a href="{{ path('public_guide_show', {slug: 'planifier-repas-semaine'}) }}">Planifier ses menus de la semaine</a></li>
+            <li><a href="{{ path('public_guide_show', {slug: 'liste-de-courses-par-rayon'}) }}">Liste de courses par rayon</a></li>
+            <li><a href="{{ path('public_guide_show', {slug: 'substitutions-en-cuisine'}) }}">Substitutions faciles en cuisine</a></li>
+            <li><a href="{{ path('public_guides_index') }}">Tous nos guides cuisine →</a></li>
+          </ul>
+        </div>
+      </div>
+
+      {% if app.user %}
+        <div class="kk-megamenu-col">
+          <div class="kk-megamenu-group">
+            <p class="kk-megamenu-heading">Mon espace connecté</p>
+            <ul class="kk-megamenu-list">
+              <li>
+                <a href="{{ path('public_recipes') }}" class="{{ route starts with 'public_recipe' ? 'active' : '' }}">
+                  <i class="ri-compass-3-line" aria-hidden="true"></i> Catalogue
+                </a>
+              </li>
+              <li>
+                <a href="{{ path('app_pantry') }}" class="{{ route == 'app_pantry' ? 'active' : '' }}">
+                  <i class="ri-seedling-line" aria-hidden="true"></i> Mon frigo
+                </a>
+              </li>
+              <li>
+                <a href="{{ path('app_notebook') }}" class="{{ route == 'app_notebook' ? 'active' : '' }}">
+                  <i class="ri-book-2-line" aria-hidden="true"></i> Mon carnet
+                </a>
+              </li>
+              <li>
+                <a href="{{ path('app_meal_plan') }}" class="{{ route starts with 'app_meal_plan' ? 'active' : '' }}">
+                  <i class="ri-calendar-todo-line" aria-hidden="true"></i> Planning
+                </a>
+              </li>
+              <li>
+                <a href="{{ path('app_preferences') }}" class="{{ route == 'app_preferences' ? 'active' : '' }}">
+                  <i class="ri-user-settings-line" aria-hidden="true"></i> Préférences
+                </a>
+              </li>
+              {% if is_granted('ROLE_ADMIN') %}
+                <li>
+                  <a href="{{ path('admin_dashboard') }}" class="{{ route starts with 'admin_' ? 'active' : '' }}">
+                    <i class="ri-shield-star-line" aria-hidden="true"></i> Admin
+                  </a>
+                </li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="kk-megamenu-footer">
+      <div class="kk-theme-row">
+        <span class="kk-muted">Apparence :</span>
+        <div class="segmented-control segmented-control-sm" role="radiogroup" aria-label="Mode d'affichage" data-theme-switcher>
+          <button type="button" class="segmented-control-option" role="radio" aria-checked="false" data-value="auto" aria-label="Automatique" title="Automatique">
+            <i class="ri-computer-line" aria-hidden="true"></i> Auto
+          </button>
+          <button type="button" class="segmented-control-option" role="radio" aria-checked="true" data-value="light" aria-label="Clair" title="Clair">
+            <i class="ri-sun-line" aria-hidden="true"></i> Clair
+          </button>
+          <button type="button" class="segmented-control-option" role="radio" aria-checked="false" data-value="dark" aria-label="Sombre" title="Sombre">
+            <i class="ri-moon-line" aria-hidden="true"></i> Sombre
+          </button>
+        </div>
+      </div>
+
+      <div class="kk-toolbar">
+        {% if app.user %}
+          <form method="post" action="{{ path('auth_logout') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">
+              <i class="ri-logout-box-r-line" aria-hidden="true"></i> Déconnexion
+            </button>
+          </form>
+        {% else %}
+          <a href="{{ path('auth_login') }}" class="btn btn-ghost-primary btn-sm">Se connecter</a>
+          <a href="{{ path('auth_register') }}" class="btn btn-primary btn-sm">S’inscrire gratuitement</a>
+        {% endif %}
+        <button type="button" class="btn btn-ghost-secondary btn-sm" data-kk-drawer-close>
+          Fermer ✕
+        </button>
+      </div>
+    </div>
+  </div>
+</aside>

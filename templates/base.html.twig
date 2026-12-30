@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr" data-ui-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ APP_NAME }}{% endblock %} | {{ APP_NAME }}</title>
+  <meta name="description" content="{% block meta_description %}Recettes du quotidien filtrées par régime alimentaire, frigo anti-gaspi, planning hebdomadaire des repas et liste de courses intelligente par rayon.{% endblock %}">
+  <link rel="canonical" href="{% block canonical %}{{ app.request.schemeAndHttpHost ~ app.request.pathInfo }}{% endblock %}">
+  {% block robots %}{% endblock %}
+  <meta name="theme-color" content="#fbfbf9">
+  {% if app.user %}
+    <meta name="csrf-token" content="{{ csrf_token('kookly_api') }}">
+  {% endif %}
+
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:site_name" content="{{ APP_NAME }}">
+  <meta property="og:title" content="{% block og_title %}{{ block('title')|trim }} | {{ APP_NAME }}{% endblock %}">
+  <meta property="og:description" content="{{ block('meta_description')|trim }}">
+  <meta property="og:url" content="{{ block('canonical')|trim }}">
+  <meta property="og:locale" content="fr_FR">
+  {% block og_image %}{% endblock %}
+
+  {# Thème appliqué avant le premier rendu (clair chaleureux par défaut) : script classique bloquant #}
+  <script src="{{ asset('js/theme_switcher.js') }}"></script>
+
+  <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+  <link rel="alternate icon" href="{{ asset(APP_FAVICON) }}">
+  <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+
+  {# Typographie éditoriale & gourmande : Fraunces (titres chaleureux) + Plus Jakarta Sans (interface) #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+
+  {# Design System sf-p05-design-system (CDN) puis identité culinaire Kookly #}
+  <link rel="stylesheet" href="{{ DESIGN_SYSTEM_URL }}/assets/ds-icons.css">
+  <link rel="stylesheet" href="{{ DESIGN_SYSTEM_URL }}/css/ds-ui-kit.css">
+  <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+  {% block stylesheets %}{% endblock %}
+
+  {% block structured_data %}{% endblock %}
+</head>
+<body>
+  <a href="#main-content" class="kk-skip-link">Aller au contenu principal</a>
+
+  {% block body %}{% endblock %}
+
+  <script type="module" src="{{ DESIGN_SYSTEM_URL }}/js/main.js"></script>
+  <script type="module" src="{{ asset('js/main.js') }}"></script>
+  {% block javascripts %}{% endblock %}
+</body>
+</html>

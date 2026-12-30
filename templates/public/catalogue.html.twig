@@ -1,0 +1,219 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% set page_heading = is_category_route and current_category ? current_category.label() : 'Catalogue de recettes' %}
+{% set form_route = is_category_route and current_category ? 'public_recipes_category' : 'public_recipes' %}
+{% set form_route_params = is_category_route and current_category ? {category: current_category.slug()} : {} %}
+
+{% block title %}{{ is_category_route and current_category ? current_category.label() ~ ' — Recettes' : 'Catalogue de recettes' }}{% endblock %}
+{% block meta_description %}
+  {%- if is_category_route and current_category -%}
+    Parcourez nos recettes « {{ current_category.label() }} » ({{ total }} idées) filtrables par régime alimentaire, temps de préparation et calories.
+  {%- else -%}
+    Explorez les {{ total }} recettes du catalogue Kookly : entrées, plats, gâteaux & desserts, pâtes & boulangerie filtrés selon vos envies.
+  {%- endif -%}
+{% endblock %}
+{% block canonical %}{{ url(form_route, form_route_params) }}{% endblock %}
+{% block structured_data %}
+  {% if breadcrumb_json_ld is defined %}
+    <script type="application/ld+json">{{ breadcrumb_json_ld|raw }}</script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="kk-page">
+  {% if breadcrumbs is defined %}
+    {% include 'fragments/_breadcrumb.html.twig' with {breadcrumbs: breadcrumbs} only %}
+  {% endif %}
+
+  <header class="kk-page-header">
+    <div>
+      <p class="kk-kicker">Catalogue Kookly</p>
+      <h1>{{ page_heading }}</h1>
+      <p class="kk-muted">{{ total }} recette{{ total > 1 ? 's' : '' }} disponible{{ total > 1 ? 's' : '' }}</p>
+    </div>
+
+    {% if not app.user %}
+      <a href="{{ path('auth_register') }}" class="btn btn-outline-primary btn-sm">
+        Filtrer selon mon frigo & mes allergies →
+      </a>
+    {% else %}
+      <a href="{{ path('app_pantry') }}" class="btn btn-outline-primary btn-sm">
+        Matcher avec mon frigo →
+      </a>
+    {% endif %}
+  </header>
+
+  <nav class="kk-pills kk-scroll-x" aria-label="Catégories de recettes">
+    <a
+      href="{{ path('public_recipes') }}"
+      class="btn btn-sm {{ current_category is null ? 'btn-primary' : 'btn-outline-secondary' }}"
+    >
+      Toutes
+    </a>
+    {% for cat in categories %}
+      <a
+        href="{{ path('public_recipes_category', {category: cat.slug()}) }}"
+        class="btn btn-sm {{ current_category and current_category.value == cat.value ? 'btn-primary' : 'btn-outline-secondary' }}"
+      >
+        {{ cat.fallbackEmoji() }} {{ cat.label() }}
+      </a>
+    {% endfor %}
+  </nav>
+
+  <section class="card kk-filter-card" aria-label="Filtres de recherche">
+    <form method="get" action="{{ path(form_route, form_route_params) }}" class="card-body kk-filter-panel">
+      <div class="kk-filter-row">
+        <label for="catalogue-q" class="visually-hidden">Rechercher par titre ou ingrédient</label>
+        <input
+          type="search"
+          id="catalogue-q"
+          name="q"
+          value="{{ search_query }}"
+          class="form-control kk-search"
+          placeholder="Titre, description ou ingrédient…"
+        >
+
+        {% if not is_category_route %}
+          <label for="catalogue-category" class="visually-hidden">Catégorie</label>
+          <select id="catalogue-category" name="category" class="form-select kk-select" data-select-inline>
+            <option value="">Toutes les catégories</option>
+            {% for cat in categories %}
+              <option value="{{ cat.slug() }}" {{ current_category and current_category.value == cat.value ? 'selected' : '' }}>
+                {{ cat.label() }}
+              </option>
+            {% endfor %}
+          </select>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+
+        {% if search_query or selected_diets is not empty or selected_ingredients is not empty or weight_loss or only_easy|default(false) or only_budget|default(false) or (not is_category_route and current_category) %}
+          <a href="{{ path(form_route, form_route_params) }}" class="btn btn-ghost">Réinitialiser</a>
+        {% endif %}
+      </div>
+
+      <div class="kk-field">
+        <label for="catalogue-ingredients" class="form-label">
+          Filtrer avec des ingrédients précis (ajouter ou retirer)
+        </label>
+        <select
+          id="catalogue-ingredients"
+          name="ingredients[]"
+          multiple
+          data-ds-autocomplete
+          data-ds-placeholder="Tapez un ingrédient à cuisiner (ex. pomme, courgette, poulet, chocolat)…"
+        >
+          {% for ing in all_ingredients %}
+            <option
+              value="{{ ing.slug }}"
+              data-description="{{ ing.aisle.label() }}"
+              {% if ing.pantryStaple %}data-badge="Placard"{% endif %}
+              {{ ing.slug in selected_ingredients ? 'selected' : '' }}
+            >{{ ing.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="kk-pills" role="group" aria-label="Régimes compatibles">
+        {% for diet in public_diets %}
+          {% if diet.isPublicBadge() %}
+            <label class="form-check">
+              <input
+                type="checkbox"
+                name="diets[]"
+                value="{{ diet.value }}"
+                class="form-check-input"
+                {{ diet.value in selected_diets ? 'checked' : '' }}
+              >
+              <span class="form-check-label">{{ diet.label() }}</span>
+            </label>
+          {% endif %}
+        {% endfor %}
+
+        <label class="form-check">
+          <input
+            type="checkbox"
+            name="light"
+            value="1"
+            class="form-check-input"
+            {{ weight_loss ? 'checked' : '' }}
+          >
+          <span class="form-check-label">Objectif légèreté</span>
+        </label>
+
+        <label class="form-check">
+          <input
+            type="checkbox"
+            name="easy"
+            value="1"
+            class="form-check-input"
+            {{ only_easy|default(false) ? 'checked' : '' }}
+          >
+          <span class="form-check-label">⚡ Facile &amp; rapide (≤ 35 min)</span>
+        </label>
+
+        <label class="form-check">
+          <input
+            type="checkbox"
+            name="budget"
+            value="1"
+            class="form-check-input"
+            {{ only_budget|default(false) ? 'checked' : '' }}
+          >
+          <span class="form-check-label">🪙 Pas cher &amp; anti-gaspi</span>
+        </label>
+      </div>
+    </form>
+  </section>
+
+  {% if thematic_selections is defined and thematic_selections is not empty %}
+    <nav class="kk-pills kk-scroll-x" aria-label="Sélections pré-filtrées">
+      {% for sel in thematic_selections %}
+        <a href="{{ path('public_selection_show', {slug: sel.slug}) }}" class="btn btn-outline-primary btn-sm">
+          {{ sel.emoji }} {{ sel.label }}
+        </a>
+      {% endfor %}
+      <a href="{{ path('public_diet_show', {slug: 'sans-porc'}) }}" class="btn btn-outline-secondary btn-sm">
+        🍲 Sans porc (Halal)
+      </a>
+    </nav>
+  {% endif %}
+
+  {% if recipes is empty %}
+    <div class="card kk-empty">
+      <p class="kk-empty-title">Aucune recette ne correspond à ces critères.</p>
+      <p class="kk-muted">Essayez d’élargir vos filtres ou de rechercher un autre ingrédient.</p>
+      <a href="{{ path(form_route, form_route_params) }}" class="btn btn-outline-primary btn-sm">Voir toutes les recettes</a>
+    </div>
+  {% else %}
+    <div class="kk-recipe-grid">
+      {% for recipe in recipes %}
+        {% include 'components/_recipe_card.html.twig' with {
+          recipe: recipe,
+          badges: public_badges[recipe.id.toRfc4122()]|default([])
+        } only %}
+      {% endfor %}
+    </div>
+
+    {% include 'components/_pagination.html.twig' with {
+      route: form_route,
+      route_params: form_route_params,
+      query_params: pagination_query,
+      page: page,
+      total_pages: total_pages
+    } %}
+  {% endif %}
+
+  <aside class="kk-maillage-strip" aria-label="Explorer par ingrédient ou guide">
+    <div>
+      <strong>Besoin d’inspiration ciblée ?</strong>
+      <p class="kk-muted">Explorez nos fiches ingrédients par rayon, nos dossiers nutritionnels ou nos guides anti-gaspi.</p>
+    </div>
+    <div class="kk-toolbar">
+      <a href="{{ path('public_ingredients_index') }}" class="btn btn-outline-primary btn-sm">Index des ingrédients</a>
+      <a href="{{ path('public_diets_index') }}" class="btn btn-outline-secondary btn-sm">Dossiers régimes</a>
+      <a href="{{ path('public_guides_index') }}" class="btn btn-outline-secondary btn-sm">Guides cuisine</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}

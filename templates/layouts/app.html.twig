@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="kk-app">
+  {% include 'fragments/_navbar_app.html.twig' %}
+
+  <main class="kk-main" id="main-content" tabindex="-1">
+    {% include 'fragments/_flash_messages.html.twig' %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include 'fragments/_footer_app.html.twig' %}
+</div>
+{% endblock %}

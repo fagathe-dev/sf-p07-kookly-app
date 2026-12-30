@@ -1,0 +1,143 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Mon carnet de recettes{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="kk-page" data-kk-notebook-page>
+  <header class="kk-page-header">
+    <div>
+      <p class="kk-kicker">Favoris & historique</p>
+      <h1>Mon carnet personnel</h1>
+      <p class="kk-muted">{{ total_entries }} recette{{ total_entries > 1 ? 's' : '' }} dans votre carnet</p>
+    </div>
+
+    <div class="kk-toolbar">
+      <button type="button" class="btn btn-outline-primary btn-sm" data-kk-tags-dialog-open>
+        Pastilles colorées ({{ tags|length }})
+      </button>
+      <a href="{{ path('public_recipes') }}" class="btn btn-primary btn-sm">
+        Explorer le catalogue
+      </a>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Filtres du carnet">
+    <div class="card-body kk-filter-panel">
+      <div class="kk-pills kk-scroll-x" role="navigation" aria-label="Statut dans le carnet">
+        <a
+          href="{{ path('app_notebook', {tag: current_tag ?: null, q: search_query ?: null}) }}"
+          class="btn btn-sm {{ current_status is null ? 'btn-primary' : 'btn-outline-secondary' }}"
+        >
+          Tout voir
+        </a>
+        {% for st in statuses %}
+          <a
+            href="{{ path('app_notebook', {status: st.value, tag: current_tag ?: null, q: search_query ?: null}) }}"
+            class="btn btn-sm {{ current_status and current_status.value == st.value ? 'btn-primary' : 'btn-outline-secondary' }}"
+          >
+            {{ st.label() }}
+          </a>
+        {% endfor %}
+      </div>
+
+      {% if tags is not empty %}
+        <div class="kk-pills kk-scroll-x" aria-label="Filtrer par pastille">
+          <span class="kk-muted">Pastilles :</span>
+          {% for tag in tags %}
+            {% set is_active = current_tag == tag.id.toRfc4122() %}
+            <a
+              href="{{ path('app_notebook', {
+                status: current_status ? current_status.value : null,
+                tag: is_active ? null : tag.id.toRfc4122(),
+                q: search_query ?: null
+              }) }}"
+              class="btn btn-sm {{ is_active ? 'btn-primary' : 'btn-outline-secondary' }}"
+            >
+              <span class="kk-tag-dot" style="background-color: {{ tag.colorHex }}"></span>
+              {{ tag.label }}
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="get" action="{{ path('app_notebook') }}" class="kk-filter-row">
+        {% if current_status %}
+          <input type="hidden" name="status" value="{{ current_status.value }}">
+        {% endif %}
+        {% if current_tag %}
+          <input type="hidden" name="tag" value="{{ current_tag }}">
+        {% endif %}
+        <label for="notebook-q" class="visually-hidden">Rechercher dans mon carnet</label>
+        <input
+          type="search"
+          id="notebook-q"
+          name="q"
+          value="{{ search_query }}"
+          class="form-control kk-search"
+          placeholder="Rechercher dans mon carnet…"
+        >
+        <button type="submit" class="btn btn-outline-primary">Rechercher</button>
+      </form>
+    </div>
+  </section>
+
+  {% if entries is empty %}
+    <div class="card kk-empty">
+      <p class="kk-empty-title">Aucune recette trouvée dans votre carnet.</p>
+      <p class="kk-muted">Marquez des recettes « À tester » ou « Cuisinée » depuis le catalogue pour les retrouver ici.</p>
+      <a href="{{ path('public_recipes') }}" class="btn btn-primary btn-sm">Parcourir les recettes</a>
+    </div>
+  {% else %}
+    <div class="kk-recipe-grid">
+      {% for entry in entries %}
+        {% set recipe = entry.recipe %}
+        {% include 'components/_recipe_card.html.twig' with {
+          recipe: recipe,
+          notebook: entry,
+          badges: public_badges[recipe.id.toRfc4122()]|default([])
+        } only %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <dialog class="kk-dialog" data-kk-tags-dialog>
+    <div class="modal-header">
+      <h2>Mes pastilles colorées</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-kk-dialog-close aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body kk-stack" data-kk-tag-manager>
+      <ul class="kk-tag-list" data-kk-tag-list>
+        {% for tag in tags %}
+          <li data-tag-id="{{ tag.id.toRfc4122() }}">
+            <span class="kk-tag-dot" style="background-color: {{ tag.colorHex }}"></span>
+            <span>{{ tag.label }}</span>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              data-kk-tag-delete="{{ tag.id.toRfc4122() }}"
+              aria-label="Supprimer la pastille {{ tag.label }}"
+            >✕</button>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <form class="kk-tag-form" data-kk-tag-create-form>
+        <label for="new-tag-label" class="visually-hidden">Nom de la pastille</label>
+        <input
+          type="text"
+          id="new-tag-label"
+          name="label"
+          class="form-control"
+          maxlength="40"
+          placeholder="Nouvelle pastille (ex. Rapide, Enfants)…"
+          required
+        >
+        <input type="color" name="colorHex" value="#4F46E5" class="form-control form-control-color" aria-label="Couleur de la pastille">
+        <button type="submit" class="btn btn-primary btn-sm">Ajouter</button>
+      </form>
+      <p class="kk-error" data-kk-tag-error hidden></p>
+    </div>
+  </dialog>
+</div>
+{% endblock %}

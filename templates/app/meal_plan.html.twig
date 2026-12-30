@@ -1,0 +1,273 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Planning de la semaine ({{ week_label }}){% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div
+  class="kk-page"
+  data-kk-planning-root
+  data-week="{{ week_label }}"
+  data-default-servings="{{ member.defaultServings }}"
+  data-pantry="{{ pantry_ids|json_encode|e('html_attr') }}"
+  data-aisle-labels="{{ aisle_labels|json_encode|e('html_attr') }}"
+  data-unit-labels="{{ unit_labels|json_encode|e('html_attr') }}"
+  data-preselected-recipe="{{ preselected_recipe ? (preselected_recipe|json_encode|e('html_attr')) : '' }}"
+>
+  <header class="kk-page-header">
+    <div>
+      <p class="kk-kicker">Semaine {{ week_label }}</p>
+      <h1>Planning & liste de courses</h1>
+      <p class="kk-muted">Du {{ week_start|date('d/m') }} au {{ week_end|date('d/m/Y') }}</p>
+    </div>
+
+    <div class="kk-toolbar">
+      <a href="{{ path('app_meal_plan', {week: prev_week}) }}" class="btn btn-outline-secondary btn-sm">← Semaine préc.</a>
+      {% if week_label != current_week %}
+        <a href="{{ path('app_meal_plan', {week: current_week}) }}" class="btn btn-ghost btn-sm">Cette semaine</a>
+      {% endif %}
+      <a href="{{ path('app_meal_plan', {week: next_week}) }}" class="btn btn-outline-secondary btn-sm">Semaine suiv. →</a>
+      <a href="{{ path('app_meal_plan_print', {week: week_label}) }}" class="btn btn-outline-primary btn-sm">
+        🖨 Feuille de frigo
+      </a>
+      <a href="{{ path('app_shopping_print', {week: week_label}) }}" class="btn btn-outline-primary btn-sm">
+        🖨 Liste de courses
+      </a>
+    </div>
+  </header>
+
+  <p class="kk-error" data-kk-planning-error hidden></p>
+
+  <div class="kk-toolbar kk-planning-switch" role="tablist" aria-label="Vue mobile">
+    <button type="button" class="btn btn-primary btn-sm" data-kk-plan-tab="schedule">Semainier</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-kk-plan-tab="shopping">
+      Courses (<span data-kk-shopping-count-mobile>{{ shopping.totalItems }}</span>)
+    </button>
+  </div>
+
+  <div class="kk-planning-layout">
+    <div class="kk-planning-main" data-kk-plan-pane="schedule">
+      <section class="kk-week" aria-label="Repas du lundi au dimanche">
+        <div class="kk-week-row kk-week-head" aria-hidden="true">
+          <span>Jour</span>
+          <span>Déjeuner</span>
+          <span>Dîner</span>
+        </div>
+
+        {% for day in days %}
+          <div class="kk-week-row {{ day.isToday ? 'is-today' : '' }}">
+            <div class="kk-week-day">
+              <strong>{{ day.name }}</strong>
+              <small>{{ day.shortDate }}</small>
+            </div>
+
+            {% for meal_type in ['LUNCH', 'DINNER'] %}
+              {% set slot = slot_grid[day.iso][meal_type]|default(null) %}
+              <div class="kk-week-cell" data-kk-cell data-date="{{ day.iso }}" data-meal-type="{{ meal_type }}">
+                {% if slot %}
+                  <article class="kk-slot {{ slot.leftover ? 'is-leftover' : '' }}" data-slot-id="{{ slot.id.toRfc4122() }}">
+                    <a href="{{ path('public_recipe_show', {slug: slot.recipe.slug}) }}" class="kk-slot-title">
+                      {{ slot.recipe.title }}
+                    </a>
+                    <div class="kk-slot-meta">
+                      <span>{{ slot.servings }} part{{ slot.servings > 1 ? 's' : '' }}</span>
+                      {% if slot.leftover %}
+                        <span class="badge badge-warning">Restes</span>
+                      {% endif %}
+                    </div>
+                    <div class="kk-slot-actions">
+                      {% set extra_servings = slot.servings - member.defaultServings %}
+                      {% if not slot.leftover and extra_servings > 0 %}
+                        <button
+                          type="button"
+                          class="btn btn-outline-primary btn-sm"
+                          data-kk-slot-leftover="{{ slot.id.toRfc4122() }}"
+                        >
+                          Reporter {{ extra_servings }} part{{ extra_servings > 1 ? 's' : '' }}
+                        </button>
+                      {% else %}
+                        <span></span>
+                      {% endif %}
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-sm"
+                        data-kk-slot-delete="{{ slot.id.toRfc4122() }}"
+                        aria-label="Retirer {{ slot.recipe.title }}"
+                      >✕</button>
+                    </div>
+                  </article>
+                {% else %}
+                  <button
+                    type="button"
+                    class="kk-slot-empty"
+                    data-kk-slot-add
+                    data-date="{{ day.iso }}"
+                    data-meal-type="{{ meal_type }}"
+                  >
+                    + {{ meal_type == 'LUNCH' ? 'Déjeuner' : 'Dîner' }}
+                  </button>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </section>
+
+      <section class="card kk-baking" aria-labelledby="planning-baking-heading">
+        <div class="card-body">
+          <div class="kk-section-head">
+            <h2 id="planning-baking-heading">🍰 Gâteaux de la semaine</h2>
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-sm"
+              data-kk-slot-add
+              data-date="{{ days[6].iso }}"
+              data-meal-type="BAKING"
+            >
+              + Ajouter une pâtisserie
+            </button>
+          </div>
+
+          <div class="kk-bakes">
+            {% if baking_slots is empty %}
+              <p class="kk-muted">Aucun gâteau ou goûter planifié cette semaine.</p>
+            {% else %}
+              {% for slot in baking_slots %}
+                <article class="kk-slot" data-slot-id="{{ slot.id.toRfc4122() }}">
+                  <a href="{{ path('public_recipe_show', {slug: slot.recipe.slug}) }}" class="kk-slot-title">
+                    {{ slot.recipe.title }}
+                  </a>
+                  <div class="kk-slot-meta">
+                    <span>{{ slot.servings }} part{{ slot.servings > 1 ? 's' : '' }}</span>
+                  </div>
+                  <div class="kk-slot-actions">
+                    <span></span>
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      data-kk-slot-delete="{{ slot.id.toRfc4122() }}"
+                      aria-label="Retirer {{ slot.recipe.title }}"
+                    >✕</button>
+                  </div>
+                </article>
+              {% endfor %}
+            {% endif %}
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="card kk-planning-side kk-narrow-hidden" data-kk-plan-pane="shopping" aria-labelledby="shopping-heading">
+      <div class="card-body">
+        <div class="kk-section-head">
+          <h2 id="shopping-heading">Liste de courses</h2>
+          <span class="badge badge-primary" data-kk-shopping-count>{{ shopping.totalItems }}</span>
+        </div>
+
+        <div class="kk-shopping" data-kk-shopping-container>
+          {% if shopping.aisles is empty %}
+            <p class="kk-muted">Rien à acheter : planifiez des repas ou tout est déjà dans votre frigo !</p>
+          {% else %}
+            {% for group in shopping.aisles %}
+              <div class="kk-shop-aisle">
+                <h3>{{ aisle_labels[group.aisle]|default(group.aisle) }}</h3>
+                <ul>
+                  {% for item in group.items %}
+                    <li>
+                      <label>
+                        <input
+                          type="checkbox"
+                          class="form-check-input"
+                          value="{{ item.ingredientId }}"
+                          data-kk-shop-check
+                        >
+                        {{ ingredient_icon(item.slug, '', 'sm') }}
+                        <span class="kk-shop-name">{{ item.name }}</span>
+                        <span class="kk-shop-qty">{{ item.quantity|kookly_qty }} {{ unit_labels[item.unit]|default(item.unit) }}</span>
+                      </label>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endfor %}
+
+            <button type="button" class="btn btn-primary btn-sm kk-block" data-kk-transfer-pantry hidden>
+              Transférer les achats cochés dans mon Frigo
+            </button>
+          {% endif %}
+
+          {% if shopping.inStock is not empty %}
+            <details class="kk-in-stock-section">
+              <summary>Déjà en stock ou placard ({{ shopping.inStock|length }})</summary>
+              <ul>
+                {% for item in shopping.inStock %}
+                  <li>
+                    {{ ingredient_icon(item.slug, '', 'sm') }}
+                    <span>{{ item.name }}</span>
+                    <span class="kk-shop-qty">{{ item.quantity|kookly_qty }} {{ unit_labels[item.unit]|default(item.unit) }}</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            </details>
+          {% endif %}
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <dialog class="kk-dialog kk-dialog-lg" data-kk-slot-dialog>
+    <div class="modal-header">
+      <h2>Planifier un repas</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-kk-dialog-close aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body kk-stack">
+      <div class="kk-filter-row">
+        <div class="kk-field">
+          <label for="slot-date" class="form-label">Jour</label>
+          <select id="slot-date" class="form-select" data-kk-slot-date>
+            {% for day in days %}
+              <option value="{{ day.iso }}">{{ day.name }} ({{ day.shortDate }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="kk-field">
+          <label for="slot-meal-type" class="form-label">Créneau</label>
+          <select id="slot-meal-type" class="form-select" data-kk-slot-meal-type>
+            <option value="LUNCH">Déjeuner</option>
+            <option value="DINNER">Dîner</option>
+            <option value="BAKING">Gâteaux de la semaine</option>
+          </select>
+        </div>
+
+        <div class="kk-field">
+          <label for="slot-servings" class="form-label">Parts à cuisiner</label>
+          <input
+            type="number"
+            id="slot-servings"
+            class="form-control"
+            min="1"
+            max="24"
+            value="{{ member.defaultServings }}"
+            data-kk-slot-servings
+          >
+        </div>
+      </div>
+
+      <div class="kk-field">
+        <label for="slot-recipe-search" class="form-label">Choisir une recette compatible</label>
+        <input
+          type="search"
+          id="slot-recipe-search"
+          class="form-control"
+          placeholder="Rechercher par nom (ex. risotto, curry, tarte)…"
+          data-kk-slot-search
+          autocomplete="off"
+        >
+      </div>
+
+      <ul class="kk-pick-list" data-kk-slot-results></ul>
+    </div>
+  </dialog>
+</div>
+{% endblock %}

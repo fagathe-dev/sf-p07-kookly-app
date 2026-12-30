@@ -1,0 +1,153 @@
+{% extends 'layouts/admin.html.twig' %}
+
+{% block title %}Administration — Recettes{% endblock %}
+{% block admin_title %}Recettes ({{ total }}){% endblock %}
+
+{% block content %}
+<div class="kk-page" data-kk-admin-recipes-list>
+  <header class="kk-page-header">
+    <div>
+      <h1>Catalogue de recettes</h1>
+      <p class="kk-muted">{{ total }} recette{{ total > 1 ? 's' : '' }} (publiées et brouillons).</p>
+    </div>
+    <a href="{{ path('admin_recipe_new') }}" class="btn btn-primary">+ Nouvelle recette</a>
+  </header>
+
+  <section class="card" aria-label="Filtres recettes">
+    <form method="get" action="{{ path('admin_recipes') }}" class="card-body kk-filters">
+      <div>
+        <label for="rec-q" class="visually-hidden">Titre ou slug</label>
+        <input type="search" id="rec-q" name="q" value="{{ search_query }}" class="form-control" placeholder="Titre ou slug…">
+      </div>
+
+      <div>
+        <label for="rec-status" class="visually-hidden">Statut</label>
+        <select id="rec-status" name="status" class="form-select">
+          <option value="">Tous les statuts</option>
+          {% for st in statuses %}
+            <option value="{{ st.value }}" {{ current_status and current_status.value == st.value ? 'selected' : '' }}>
+              {{ st.label() }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label for="rec-cat" class="visually-hidden">Catégorie</label>
+        <select id="rec-cat" name="category" class="form-select">
+          <option value="">Toutes les catégories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.value }}" {{ current_category and current_category.value == cat.value ? 'selected' : '' }}>
+              {{ cat.label() }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="kk-toolbar">
+        <label for="rec-diff" class="visually-hidden">Difficulté</label>
+        <select id="rec-diff" name="difficulty" class="form-select" data-menu-align="end">
+          <option value="">Diff. (toutes)</option>
+          {% for d in 1..5 %}
+            <option value="{{ d }}" {{ current_difficulty == d ? 'selected' : '' }}>{{ d }}/5</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+      </div>
+    </form>
+  </section>
+
+  <p class="kk-error" data-kk-admin-recipes-error hidden></p>
+
+  {% if items is empty %}
+    <div class="card kk-empty">
+      <p class="kk-empty-title">Aucune recette trouvée.</p>
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover kk-table">
+          <thead>
+            <tr>
+              <th scope="col">Recette</th>
+              <th scope="col">Catégorie</th>
+              <th scope="col">Régimes publics déduits</th>
+              <th scope="col">Statut</th>
+              <th scope="col" class="kk-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in items %}
+              {% set id = rec.id.toRfc4122() %}
+              {% set badges = public_badges[id]|default([]) %}
+              <tr data-recipe-row="{{ id }}">
+                <td>
+                  <a href="{{ path('admin_recipe_edit', {id: id}) }}" class="kk-cell-recipe">
+                    <div class="kk-recipe-image kk-thumb kk-recipe-image-{{ rec.category.value|lower }}">
+                      {% if rec.imagePath %}
+                        <img src="{{ asset(rec.imagePath) }}" alt="" loading="lazy">
+                      {% else %}
+                        <span class="kk-recipe-image-fallback" style="font-size: 1.25rem;" aria-hidden="true">{{ rec.category.fallbackEmoji() }}</span>
+                      {% endif %}
+                    </div>
+                    <span>
+                      <strong>{{ rec.title }}</strong>
+                      <small class="kk-muted">{{ rec.totalTimeMinutes }} min · {{ rec.kcalPerServing }} kcal · Diff. {{ rec.difficulty }}/5</small>
+                    </span>
+                  </a>
+                </td>
+                <td>{{ rec.category.singularLabel() }}</td>
+                <td>
+                  <div class="kk-badges">
+                    {% if badges is empty %}
+                      <span class="kk-muted">—</span>
+                    {% else %}
+                      {% for diet in badges %}
+                        {% if diet.isPublicBadge() %}
+                          <span class="badge badge-secondary">{{ diet.label() }}</span>
+                        {% endif %}
+                      {% endfor %}
+                    {% endif %}
+                  </div>
+                </td>
+                <td>
+                  <span class="badge {{ rec.published ? 'badge-success' : 'badge-secondary' }}" data-kk-recipe-status-badge>
+                    {{ rec.status.label() }}
+                  </span>
+                </td>
+                <td class="kk-actions">
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    data-kk-recipe-toggle-status="{{ id }}"
+                    data-current-status="{{ rec.status.value }}"
+                  >
+                    {{ rec.published ? 'Dépublier' : 'Publier' }}
+                  </button>
+                  <a href="{{ path('admin_recipe_edit', {id: id}) }}" class="btn btn-ghost btn-sm">Modifier</a>
+                  <a href="{{ path('admin_recipe_new', {from: id}) }}" class="btn btn-ghost btn-sm">Dupliquer</a>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    data-kk-recipe-delete="{{ id }}"
+                    data-recipe-title="{{ rec.title }}"
+                  >
+                    Supprimer
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-body">
+        {% include 'components/_pagination.html.twig' with {
+          route: 'admin_recipes',
+          page: page,
+          total_pages: total_pages
+        } %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

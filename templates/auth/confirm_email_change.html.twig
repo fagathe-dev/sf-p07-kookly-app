@@ -1,0 +1,17 @@
+{% extends 'layouts/auth.html.twig' %}
+
+{% block title %}Changement d'adresse e-mail{% endblock %}
+{% block auth_title %}Changement d'adresse e-mail{% endblock %}
+
+{% block content %}
+  <div class="alert alert-soft-{{ ok ? 'success' : 'danger' }}" role="{{ ok ? 'status' : 'alert' }}">
+    <i class="{{ ok ? 'ri-checkbox-circle-line' : 'ri-error-warning-line' }} alert-icon" aria-hidden="true"></i>
+    <div class="alert-content">{{ message }}</div>
+  </div>
+{% endblock %}
+
+{% block auth_footer %}
+  <footer class="auth-footer">
+    <a href="{{ path('public_home') }}" class="kk-link">Retour à Kookly</a>
+  </footer>
+{% endblock %}

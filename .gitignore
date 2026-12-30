@@ -1,0 +1,24 @@
+###> symfony/framework-bundle ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+/vendor/
+/uploads/
+###< symfony/framework-bundle ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
+
+###> app/assets-and-runtime ###
+/node_modules/
+/public/css/
+/public/js/
+/public/uploads/
+/logs/
+/bash.exe.stackdump
+###< app/assets-and-runtime ###

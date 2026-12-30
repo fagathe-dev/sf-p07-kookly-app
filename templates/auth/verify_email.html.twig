@@ -1,0 +1,57 @@
+{% extends 'layouts/auth.html.twig' %}
+
+{% block title %}Vérifier mon adresse e-mail{% endblock %}
+{% block auth_title %}{{ registered ? 'Plus qu’une étape !' : 'Vérifier mon adresse e-mail' }}{% endblock %}
+
+{% block content %}
+  {% if registered and not error and not sent_message %}
+    <div class="alert alert-soft-success" role="status">
+      <i class="ri-mail-check-line alert-icon" aria-hidden="true"></i>
+      <div class="alert-content">
+        <strong>Votre compte est créé.</strong><br>
+        Un lien d'activation valable {{ ttl_hours }} h a été envoyé{% if pending_email %} à <strong>{{ pending_email }}</strong>{% endif %}.
+        Cliquez sur ce lien pour activer votre compte et accéder directement à votre espace.
+      </div>
+    </div>
+  {% endif %}
+
+  {% if error %}
+    <div class="alert alert-soft-danger" role="alert">
+      <i class="ri-error-warning-line alert-icon" aria-hidden="true"></i>
+      <div class="alert-content">{{ error }}</div>
+    </div>
+  {% endif %}
+
+  {% if sent_message %}
+    <div class="alert alert-soft-success" role="status">
+      <i class="ri-checkbox-circle-line alert-icon" aria-hidden="true"></i>
+      <div class="alert-content">{{ sent_message }}</div>
+    </div>
+  {% else %}
+    <form method="post" action="{{ path('auth_verify_email') }}" class="kk-form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token('auth_resend_verification') }}">
+      <div class="kk-field">
+        <label for="verify-identifier" class="form-label">
+          {{ registered ? 'Rien reçu ? Vérifiez vos courriers indésirables ou renvoyez le lien' : 'Nom d’utilisateur ou adresse e-mail' }}
+        </label>
+        <input
+          id="verify-identifier"
+          type="text"
+          name="identifier"
+          class="form-control"
+          value="{{ pending_email }}"
+          required
+        >
+      </div>
+      <button type="submit" class="btn btn-primary kk-block">
+        Renvoyer le lien de vérification
+      </button>
+    </form>
+  {% endif %}
+{% endblock %}
+
+{% block auth_footer %}
+  <footer class="auth-footer">
+    <a href="{{ path('auth_login') }}" class="kk-link">Retour à la connexion</a>
+  </footer>
+{% endblock %}

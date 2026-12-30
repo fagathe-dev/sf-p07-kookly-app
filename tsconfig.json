@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "moduleResolution": "bundler",
+    "rootDir": "assets/ts",
+    "outDir": "public/js",
+    "paths": {
+      "@/*": ["./assets/ts/*"],
+      "@domain/*": ["./assets/ts/domain/*"],
+      "@api/*": ["./assets/ts/api/*"],
+      "@features/*": ["./assets/ts/features/*"]
+    },
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "alwaysStrict": true,
+    "noUncheckedIndexedAccess": true,
+
+    "skipLibCheck": true
+  },
+  "include": ["assets/ts/**/*"],
+  "exclude": ["node_modules", "vendor", "var", "public", "tests"]
+}

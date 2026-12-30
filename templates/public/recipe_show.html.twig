@@ -1,0 +1,426 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}{{ recipe.title }}{% endblock %}
+{% block meta_description %}{{ recipe.description ?: (recipe.title ~ ' — ' ~ recipe.category.singularLabel() ~ ' en ' ~ recipe.totalTimeMinutes ~ ' min (' ~ recipe.kcalPerServing ~ ' kcal/part).') }}{% endblock %}
+{% block canonical %}{{ canonical_url }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}
+  {% if og_image_url %}
+    <meta property="og:image" content="{{ og_image_url }}">
+  {% endif %}
+{% endblock %}
+{% block structured_data %}
+  <script type="application/ld+json">{{ json_ld|raw }}</script>
+  {% if breadcrumb_json_ld is defined %}
+    <script type="application/ld+json">{{ breadcrumb_json_ld|raw }}</script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="kk-page">
+  {% if breadcrumbs is defined %}
+    {% include 'fragments/_breadcrumb.html.twig' with {breadcrumbs: breadcrumbs} only %}
+  {% endif %}
+
+  <a href="{{ path('public_recipes_category', {category: recipe.category.slug()}) }}" class="kk-back">
+    ← Retour aux {{ recipe.category.label()|lower }}
+  </a>
+
+  <section class="kk-recipe-hero">
+    <div class="kk-recipe-image kk-recipe-hero-image kk-recipe-image-{{ recipe.category.value|lower }}">
+      {% if recipe.imagePath %}
+        <img src="{{ asset(recipe.imagePath) }}" alt="{{ recipe.title }}">
+      {% else %}
+        <span class="kk-recipe-image-fallback" aria-hidden="true">{{ recipe.category.fallbackEmoji() }}</span>
+      {% endif %}
+    </div>
+
+    <div class="kk-recipe-hero-body">
+      <p class="kk-kicker">{{ recipe.category.singularLabel() }}</p>
+      <h1>{{ recipe.title }}</h1>
+
+      {% if recipe.description %}
+        <p class="kk-lead">{{ recipe.description }}</p>
+      {% endif %}
+
+      <ul class="kk-facts">
+        <li>Préparation : <strong>{{ recipe.prepTimeMinutes }} min</strong></li>
+        <li>Cuisson : <strong>{{ recipe.cookTimeMinutes }} min</strong></li>
+        <li>Total : <strong>{{ recipe.totalTimeMinutes }} min</strong></li>
+        <li>Difficulté : <strong>{{ recipe.difficulty }}/5</strong></li>
+        <li><strong>{{ recipe.kcalPerServing }} kcal</strong> / part</li>
+      </ul>
+
+      <div class="kk-badges">
+        {% if recipe.weightLoss %}
+          <a href="{{ path('public_diet_show', {slug: 'recettes-legeres'}) }}" class="badge badge-info kk-badge-link">
+            Objectif légèreté
+          </a>
+        {% endif %}
+        {% for diet in public_badges %}
+          {% if diet.isPublicBadge() and diet.publicSlug() %}
+            <a href="{{ path('public_diet_show', {slug: diet.publicSlug()}) }}" class="badge badge-secondary kk-badge-link">
+              {{ diet.label() }}
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="kk-toolbar" data-kk-recipe-actions data-recipe-id="{{ recipe.id.toRfc4122() }}">
+        <button type="button" class="btn btn-primary" data-kk-cooking-open>
+          Lancer le Mode Cuisine
+        </button>
+
+        {% if app.user %}
+          {% set is_bookmarked = notebook_entry and notebook_entry.status.value == 'BOOKMARKED' %}
+          <button
+            type="button"
+            class="btn {{ is_bookmarked ? 'btn-secondary' : 'btn-outline-primary' }}"
+            data-kk-bookmark-toggle
+            data-recipe-id="{{ recipe.id.toRfc4122() }}"
+            data-bookmarked="{{ is_bookmarked ? '1' : '0' }}"
+            aria-pressed="{{ is_bookmarked ? 'true' : 'false' }}"
+          >
+            {{ is_bookmarked ? '★ Dans À tester' : '☆ À tester' }}
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-outline-primary"
+            data-kk-cook-open
+            data-recipe-id="{{ recipe.id.toRfc4122() }}"
+          >
+            {{ notebook_entry and notebook_entry.cookedCount > 0 ? '✓ Cuisinée (' ~ notebook_entry.cookedCount ~ '×)' : 'Marquer cuisinée' }}
+          </button>
+
+          <a href="{{ path('app_meal_plan', {addRecipe: recipe.id.toRfc4122()}) }}" class="btn btn-outline-secondary">
+            Ajouter au planning
+          </a>
+        {% endif %}
+      </div>
+
+      {% if not app.user %}
+        <div class="kk-teaser-box" data-kk-member-teaser>
+          <div>
+            <strong>Envie de planifier ou d’adapter cette recette à votre frigo ?</strong>
+            <p class="kk-muted">Connectez-vous pour comparer vos ingrédients en stock, enregistrer vos notes ou générer votre liste de courses.</p>
+          </div>
+          <div class="kk-toolbar">
+            <a href="{{ path('auth_login') }}" class="btn btn-outline-primary btn-sm">Ajouter au planning</a>
+            <a href="{{ path('auth_login') }}" class="btn btn-outline-primary btn-sm">Sauvegarder dans mon carnet</a>
+            <a href="{{ path('auth_register') }}" class="btn btn-primary btn-sm">Comparer avec mon frigo</a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if app.user %}
+    <section class="card kk-notebook-card" data-kk-notebook-panel data-recipe-id="{{ recipe.id.toRfc4122() }}">
+      <div class="card-body kk-stack">
+        <div class="kk-section-head">
+          <h2>Mon carnet personnel</h2>
+          {% if notebook_entry %}
+            <span class="badge {{ notebook_entry.status.value == 'COOKED' ? 'badge-success' : 'badge-primary' }}" data-kk-notebook-status>
+              {{ notebook_entry.status.label() }}
+            </span>
+          {% else %}
+            <span class="badge badge-secondary" data-kk-notebook-status>Non enregistrée</span>
+          {% endif %}
+        </div>
+
+        {% if notebook_entry and notebook_entry.personalNote %}
+          <blockquote class="kk-note" data-kk-notebook-note>{{ notebook_entry.personalNote }}</blockquote>
+        {% else %}
+          <blockquote class="kk-note" data-kk-notebook-note hidden></blockquote>
+        {% endif %}
+
+        {% if notebook_entry and notebook_entry.rating %}
+          <p class="kk-rating" data-kk-notebook-rating>Note personnelle : {{ notebook_entry.rating }}/5 ★</p>
+        {% else %}
+          <p class="kk-rating" data-kk-notebook-rating hidden></p>
+        {% endif %}
+
+        {% if user_tags is not empty %}
+          <div class="kk-pills" data-kk-recipe-tags data-recipe-id="{{ recipe.id.toRfc4122() }}">
+            <span class="kk-muted">Pastilles :</span>
+            {% for tag in user_tags %}
+              {% set has_tag = notebook_entry and notebook_entry.hasTag(tag.id.toRfc4122()) %}
+              <label class="form-check">
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  value="{{ tag.id.toRfc4122() }}"
+                  data-kk-recipe-tag-checkbox
+                  {{ has_tag ? 'checked' : '' }}
+                >
+                <span class="form-check-label">
+                  <span class="kk-tag-dot" style="background-color: {{ tag.colorHex }}"></span>
+                  {{ tag.label }}
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <dialog class="kk-dialog kk-dialog-sm" data-kk-cook-dialog>
+      <form method="dialog" class="kk-form" data-kk-cook-form data-recipe-id="{{ recipe.id.toRfc4122() }}">
+        <div class="modal-header">
+          <h3>J’ai cuisiné cette recette</h3>
+          <button type="button" class="btn btn-ghost btn-sm" data-kk-dialog-close aria-label="Fermer">✕</button>
+        </div>
+        <div class="modal-body kk-form">
+          <div class="kk-field">
+            <label for="cook-rating" class="form-label">Ma note (sur 5)</label>
+            <select id="cook-rating" name="rating" class="form-select">
+              <option value="">Sans note</option>
+              {% for star in [5, 4, 3, 2, 1] %}
+                <option value="{{ star }}" {{ notebook_entry and notebook_entry.rating == star ? 'selected' : '' }}>
+                  {{ star }} ★
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="kk-field">
+            <label for="cook-note" class="form-label">Note personnelle / astuce</label>
+            <textarea id="cook-note" name="personalNote" rows="3" class="form-control" maxlength="2000" placeholder="Temps de cuisson, variante testée…">{{ notebook_entry ? notebook_entry.personalNote : '' }}</textarea>
+          </div>
+          <p class="kk-error" data-kk-cook-error hidden></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-kk-dialog-close>Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
+  {% endif %}
+
+  <div class="kk-recipe-layout">
+    <section class="card" aria-labelledby="recipe-ingredients-heading">
+      <div class="card-body">
+        <div class="kk-section-head">
+          <h2 id="recipe-ingredients-heading">Ingrédients</h2>
+          <div
+            class="kk-stepper"
+            data-kk-servings-stepper
+            data-base-servings="{{ recipe.baseServings }}"
+            data-kcal-per-serving="{{ recipe.kcalPerServing }}"
+            data-servings="{{ initial_servings }}"
+          >
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-kk-servings-dec aria-label="Diminuer le nombre de parts">−</button>
+            <output data-kk-servings-output aria-live="polite">{{ initial_servings }} {{ initial_servings > 1 ? 'parts' : 'part' }}</output>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-kk-servings-inc aria-label="Augmenter le nombre de parts">+</button>
+          </div>
+        </div>
+
+        <p class="kk-kcal-total">
+          Total pour la tablée : <span data-kk-total-kcal>{{ recipe.kcalPerServing * initial_servings }}</span> kcal
+        </p>
+
+        <ul class="kk-ingredient-tiles">
+          {% for line in recipe.ingredients %}
+            {% set scaled = kookly_scale(line.quantity, recipe.baseServings, initial_servings, line.scalable) %}
+            {% set in_stock = line.ingredient.id.toRfc4122() in pantry_ids %}
+            <li class="{{ in_stock ? 'is-in-pantry' : '' }}">
+              {{ ingredient_icon(line.ingredient.slug, line.ingredient.name, 'lg') }}
+              <span
+                class="kk-tile-qty"
+                data-kk-ingredient-qty
+                data-base-qty="{{ line.quantity }}"
+                data-scalable="{{ line.scalable ? '1' : '0' }}"
+                data-unit-label="{{ line.unit.label() }}"
+              >
+                {{- scaled|kookly_qty }} {{ line.unit.label() -}}
+              </span>
+              <a href="{{ path('public_ingredient_show', {slug: line.ingredient.slug}) }}" class="kk-tile-name kk-tile-link">
+                {{ line.ingredient.name }}
+              </a>
+              {% if line.alternatives %}
+                <span class="kk-tile-alt">ou {{ line.alternatives }}</span>
+              {% endif %}
+              {% if in_stock %}
+                <span class="kk-in-stock">En stock</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="recipe-steps-heading">
+      <div class="card-body kk-stack">
+        <div class="kk-section-head">
+          <h2 id="recipe-steps-heading">Préparation</h2>
+          <button type="button" class="btn btn-outline-primary btn-sm" data-kk-cooking-open>
+            Plein écran
+          </button>
+        </div>
+
+        <ol class="kk-steps">
+          {% for step in recipe.steps %}
+            <li>
+              <span class="kk-step-number">{{ step.order }}</span>
+              <div>
+                <p>
+                  {{ step.instruction }}
+                  {% if step.durationMinutes is defined and step.durationMinutes > 0 %}
+                    <span class="badge badge-warning kk-step-timer">⏱ {{ step.durationMinutes }} min</span>
+                  {% endif %}
+                </p>
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+  </div>
+
+  {% if related_recipes is defined and related_recipes is not empty %}
+    <section class="kk-stack" aria-labelledby="recipe-related-heading">
+      <div class="kk-section-head">
+        <h2 id="recipe-related-heading">Dans le même esprit ({{ recipe.category.label() }})</h2>
+        <a href="{{ path('public_recipes_category', {category: recipe.category.slug()}) }}" class="kk-link">
+          Voir toutes les recettes « {{ recipe.category.label() }} » →
+        </a>
+      </div>
+
+      <div class="kk-recipe-grid">
+        {% for related in related_recipes %}
+          {% include 'components/_recipe_card.html.twig' with {
+            recipe: related,
+            badges: related_badges[related.id.toRfc4122()]|default([])
+          } only %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if related_guides is defined and related_guides is not empty %}
+    <section class="kk-stack" aria-labelledby="recipe-guides-heading">
+      <div class="kk-section-head">
+        <h2 id="recipe-guides-heading">Astuces & guides de cuisine associés</h2>
+        <a href="{{ path('public_ingredients_index') }}" class="kk-link">Index des ingrédients →</a>
+      </div>
+
+      <div class="kk-guide-grid">
+        {% for guide in related_guides %}
+          <a href="{{ path('public_guide_show', {slug: guide.slug}) }}" class="kk-guide-card">
+            <div class="kk-guide-meta">
+              <span class="kk-kicker">{{ guide.emoji }} {{ guide.kicker }}</span>
+              <span>Lecture {{ guide.readingMinutes }} min</span>
+            </div>
+            <h3>{{ guide.title }}</h3>
+            <p class="kk-muted">{{ guide.lead }}</p>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+
+{# Mode Cuisine plein écran (Step-by-step, Wake Lock, minuteur intégré, liste cochable) #}
+<div
+  class="kk-cooking"
+  data-kk-cooking-modal
+  data-steps="{{ recipe.steps|json_encode|e('html_attr') }}"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="kk-cooking-title"
+>
+  <header class="kk-cooking-header">
+    <div>
+      <p class="kk-cooking-kicker">Mode Cuisine plein écran</p>
+      <h2 id="kk-cooking-title">{{ recipe.title }}</h2>
+    </div>
+    <div class="kk-cooking-status">
+      <span class="kk-cooking-kicker" data-kk-wake-status></span>
+      <button type="button" class="btn btn-ghost kk-cooking-close" data-kk-cooking-close>
+        Quitter (Échap)
+      </button>
+    </div>
+  </header>
+
+  <div class="kk-cooking-body">
+    <div class="kk-cooking-step">
+      <div class="kk-progress" aria-hidden="true">
+        <span data-kk-cooking-progress style="inline-size: 0%"></span>
+      </div>
+
+      <p class="kk-cooking-step-count" data-kk-cooking-step-count>
+        Étape 1 / {{ recipe.steps|length }}
+      </p>
+
+      <p class="kk-cooking-instruction" data-kk-cooking-instruction>
+        {{ recipe.steps[0].instruction|default('') }}
+      </p>
+
+      <div>
+        <button type="button" class="btn btn-warning" data-kk-cooking-step-timer hidden></button>
+      </div>
+
+      <div class="kk-cooking-nav">
+        <button type="button" class="btn btn-outline-primary" data-kk-cooking-prev>
+          ← Étape précédente
+        </button>
+        <button type="button" class="btn btn-primary" data-kk-cooking-next>
+          Étape suivante →
+        </button>
+      </div>
+
+      <p class="kk-cooking-keys">
+        Clavier : ← / → pour changer d’étape · Espace pour démarrer ou mettre en pause le minuteur · Échap pour quitter.
+      </p>
+    </div>
+
+    <aside class="kk-cooking-side" aria-label="Outils de cuisine">
+      <div class="kk-timer" data-kk-timer>
+        <p class="kk-cooking-kicker">Minuteur</p>
+        <p class="kk-timer-display" data-kk-timer-display>05:00</p>
+        <div class="kk-timer-presets">
+          {% for minutes in [5, 10, 15, 20] %}
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-kk-timer-preset="{{ minutes }}">
+              {{ minutes }} min
+            </button>
+          {% endfor %}
+        </div>
+        <div class="kk-timer-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-kk-timer-toggle>Démarrer</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-kk-timer-reset>Réinitialiser</button>
+        </div>
+      </div>
+
+      <div class="kk-cooking-ingredients">
+        <p class="kk-cooking-kicker">
+          Ingrédients (<span data-kk-cooking-servings>{{ initial_servings }}</span> parts)
+        </p>
+        <ul>
+          {% for line in recipe.ingredients %}
+            {% set scaled = kookly_scale(line.quantity, recipe.baseServings, initial_servings, line.scalable) %}
+            <li>
+              <label>
+                <input type="checkbox" data-kk-cooking-check>
+                {{ ingredient_icon(line.ingredient.slug, '', 'sm') }}
+                <span>
+                  <strong
+                    data-kk-ingredient-qty
+                    data-base-qty="{{ line.quantity }}"
+                    data-scalable="{{ line.scalable ? '1' : '0' }}"
+                    data-unit-label="{{ line.unit.label() }}"
+                  >{{ scaled|kookly_qty }} {{ line.unit.label() }}</strong>
+                  {{ line.ingredient.name }}
+                  {% if line.alternatives %}
+                    <small class="kk-cooking-alt">(ou {{ line.alternatives }})</small>
+                  {% endif %}
+                </span>
+              </label>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

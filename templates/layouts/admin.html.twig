@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block body %}
+{% set route = app.request.attributes.get('_route') %}
+<div class="layout-dashboard">
+  <div class="dashboard-overlay" data-ds-dismiss="sidebar"></div>
+
+  <aside class="dashboard-sidebar">
+    <header class="sidebar-header">
+      <a class="sidebar-brand kk-brand" href="{{ path('admin_dashboard') }}">
+        {% include 'components/_logo.html.twig' with {size: 'sm', badge: 'Admin'} only %}
+      </a>
+    </header>
+    <nav class="sidebar-body" aria-label="Navigation de l'administration">
+      <div class="sidebar-section" role="group" aria-labelledby="admin-menu-main">
+        <span class="sidebar-section-title" id="admin-menu-main">Catalogue</span>
+        {% for item in [
+          {route: 'admin_dashboard', label: 'Tableau de bord', icon: 'ri-dashboard-line', active: route == 'admin_dashboard'},
+          {route: 'admin_recipes', label: 'Recettes', icon: 'ri-restaurant-2-line', active: route starts with 'admin_recipe'},
+          {route: 'admin_ingredients', label: 'Ingrédients', icon: 'ri-leaf-line', active: route starts with 'admin_ingredient'},
+        ] %}
+          <a href="{{ path(item.route) }}" class="sidebar-link{{ item.active ? ' active' }}"{% if item.active %} aria-current="page"{% endif %}>
+            <i class="{{ item.icon }}" aria-hidden="true"></i> {{ item.label }}
+          </a>
+        {% endfor %}
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="{{ path('public_home') }}" class="sidebar-link">
+        <i class="ri-external-link-line" aria-hidden="true"></i> Retour au site
+      </a>
+    </div>
+  </aside>
+
+  <div class="dashboard-main">
+    <header class="dashboard-header">
+      <button type="button" class="btn btn-icon btn-ghost-secondary d-lg-none" data-ds-toggle="sidebar" aria-label="Ouvrir le menu">
+        <i class="ri-menu-line" aria-hidden="true"></i>
+      </button>
+      <p class="kk-muted"><strong>{% block admin_title %}Back-office{% endblock %}</strong></p>
+      <div class="kk-navbar-actions">
+        <div class="segmented-control segmented-control-sm" role="radiogroup" aria-label="Mode d'affichage" data-theme-switcher>
+          <button type="button" class="segmented-control-option" role="radio" aria-checked="false" data-value="auto" aria-label="Automatique" title="Automatique"><i class="ri-computer-line" aria-hidden="true"></i></button>
+          <button type="button" class="segmented-control-option" role="radio" aria-checked="true" data-value="light" aria-label="Clair" title="Clair"><i class="ri-sun-line" aria-hidden="true"></i></button>
+          <button type="button" class="segmented-control-option" role="radio" aria-checked="false" data-value="dark" aria-label="Sombre" title="Sombre"><i class="ri-moon-line" aria-hidden="true"></i></button>
+        </div>
+        {% if app.user %}
+          <span class="kk-hide-mobile kk-muted">{{ app.user.userIdentifier }}</span>
+          <form method="post" action="{{ path('auth_logout') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+            <button type="submit" class="btn btn-ghost-secondary btn-sm">
+              <i class="ri-logout-box-r-line" aria-hidden="true"></i> <span class="kk-hide-mobile">Déconnexion</span>
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="dashboard-content" id="main-content" tabindex="-1">
+      {% include 'fragments/_flash_messages.html.twig' %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

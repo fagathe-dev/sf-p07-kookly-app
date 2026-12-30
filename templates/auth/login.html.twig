@@ -1,0 +1,68 @@
+{% extends 'layouts/auth.html.twig' %}
+
+{% set auth_subtitle = 'Accédez à votre frigo anti-gaspi, votre carnet et votre planning.' %}
+
+{% block title %}Connexion{% endblock %}
+{% block auth_title %}Connexion{% endblock %}
+
+{% block content %}
+  {% if error_message %}
+    <div class="alert alert-soft-danger" role="alert">
+      <i class="ri-error-warning-line alert-icon" aria-hidden="true"></i>
+      <div class="alert-content">
+        {{ error_message }}
+        {% if is_unverified %}
+          <div style="margin-block-start: 0.5rem;">
+            <a href="{{ path('auth_verify_email', {email: last_username}) }}" class="kk-link">
+              Renvoyer le lien de vérification
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  <form method="post" action="{{ path('auth_login') }}" class="kk-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+    <div class="kk-field">
+      <label for="login-identifier" class="form-label">Nom d'utilisateur ou adresse e-mail</label>
+      <input
+        id="login-identifier"
+        type="text"
+        name="_username"
+        class="form-control"
+        value="{{ last_username }}"
+        autocomplete="username"
+        required
+        autofocus
+      >
+    </div>
+
+    <div class="kk-field">
+      <label for="login-password" class="form-label">Mot de passe</label>
+      <input
+        id="login-password"
+        type="password"
+        name="_password"
+        class="form-control"
+        autocomplete="current-password"
+        required
+      >
+    </div>
+
+    <a href="{{ path('auth_forgot_password') }}" class="kk-link kk-align-end">
+      Mot de passe oublié ?
+    </a>
+
+    <button type="submit" class="btn btn-primary btn-lg kk-block">
+      Se connecter
+    </button>
+  </form>
+{% endblock %}
+
+{% block auth_footer %}
+  <footer class="auth-footer">
+    <p class="kk-muted">Pas encore de compte ? <a href="{{ path('auth_register') }}" class="kk-link">Créer un compte</a></p>
+  </footer>
+{% endblock %}

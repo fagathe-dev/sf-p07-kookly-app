@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+parameters:
+    kookly.fixtures_dir: '%kernel.project_dir%/data'
+    kookly.ingredient_icons_file: '%kernel.project_dir%/public/data/ingredients-icons.json'
+    core_php.uploader.max_filesize: 5242880
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+
+when@dev:
+    parameters:
+        core_php.email.check_deliverability: false
+
+when@test:
+    parameters:
+        core_php.email.check_deliverability: false
+        kookly.ingredient_icons_file: '%kernel.project_dir%/var/test/ingredients-icons.json'

@@ -1,0 +1,15 @@
+{% if breadcrumbs is defined and breadcrumbs is not empty %}
+  <nav aria-label="Fil d’Ariane">
+    <ol class="kk-breadcrumb">
+      {% for crumb in breadcrumbs %}
+        <li>
+          {% if loop.last %}
+            <span aria-current="page">{{ crumb.label }}</span>
+          {% else %}
+            <a href="{{ crumb.url }}">{{ crumb.label }}</a>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </nav>
+{% endif %}

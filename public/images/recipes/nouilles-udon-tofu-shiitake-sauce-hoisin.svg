@@ -1,0 +1,43 @@
+<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ECFDF5"/>
+      <stop offset="1" stop-color="#A7F3D0"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <circle cx="560" cy="60" r="110" fill="#FFFFFF" fill-opacity="0.22"/>
+  <circle cx="70" cy="330" r="95" fill="#FFFFFF" fill-opacity="0.22"/>
+  
+      <g transform="translate(320, 185)">
+        <circle cx="0" cy="0" r="105" fill="#1E293B" stroke="#334155" stroke-width="6"/>
+        <circle cx="0" cy="0" r="86" fill="#FEF3C7" fill-opacity="0.95"/>
+        <path d="M-55 -10c20-18 40 18 60 0s35 18 55 0M-50 12c20-18 40 18 60 0s35 18 50 0" stroke="#F59E0B" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M-35 -20c10 15 22 25 38 28M-10 -35c8 18 20 26 35 30" stroke="#FAF8F5" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <circle cx="28" cy="-18" r="16" fill="#22C55E"/>
+        <circle cx="-28" cy="24" r="15" fill="#EA580C"/>
+        <line x1="25" y1="-105" x2="115" y2="-35" stroke="#78350F" stroke-width="6" stroke-linecap="round"/>
+        <line x1="35" y1="-95" x2="122" y2="-20" stroke="#92400E" stroke-width="6" stroke-linecap="round"/>
+      </g>
+  <g transform="translate(28, 24)">
+    <rect x="0" y="0" width="180" height="30" rx="15" fill="#047857"/>
+    <text x="90" y="20" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="800" letter-spacing="1" fill="#FFFFFF">PLAT • ★☆☆☆☆</text>
+  </g>
+  <g transform="translate(476, 24)">
+    <rect x="0" y="0" width="136" height="30" rx="15" fill="#FFFFFF" fill-opacity="0.92"/>
+    <text x="68" y="20" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="700" fill="#047857">22 min • 455 kcal</text>
+  </g>
+  <g transform="translate(36, 344)">
+        <rect x="0" y="0" width="138" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.92" stroke="#334155" stroke-width="1.5"/>
+        <text x="69" y="18" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" fill="#1E293B">Nouilles Udon f…</text>
+      </g><g transform="translate(182, 344)">
+        <rect x="0" y="0" width="138" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.92" stroke="#334155" stroke-width="1.5"/>
+        <text x="69" y="18" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" fill="#1E293B">Tofu ferme natu…</text>
+      </g><g transform="translate(328, 344)">
+        <rect x="0" y="0" width="138" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.92" stroke="#334155" stroke-width="1.5"/>
+        <text x="69" y="18" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" fill="#1E293B">Champignons Shi…</text>
+      </g><g transform="translate(474, 344)">
+        <rect x="0" y="0" width="138" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.92" stroke="#334155" stroke-width="1.5"/>
+        <text x="69" y="18" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" fill="#1E293B">Pousses de soja</text>
+      </g>
+</svg>

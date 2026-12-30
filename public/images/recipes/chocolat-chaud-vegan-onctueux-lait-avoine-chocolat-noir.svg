@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Chocolat chaud vegan onctueux au lait d’avoine &amp; chocolat noir (sans gluten, sans lactose)">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFEDD5"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" rx="24" fill="url(#bgGrad)"/>
+  <circle cx="130" cy="110" r="70" fill="#78350F" opacity="0.08"/>
+  <circle cx="680" cy="390" r="95" fill="#78350F" opacity="0.09"/>
+  
+      <ellipse cx="400" cy="378" rx="175" ry="26" fill="#00000014"/>
+      
+        <path d="M355 155 Q345 125 360 105" fill="none" stroke="#92400E55" stroke-width="6" stroke-linecap="round"/>
+        <path d="M400 148 Q390 115 405 92" fill="none" stroke="#92400E55" stroke-width="6" stroke-linecap="round"/>
+        <path d="M445 155 Q435 125 450 105" fill="none" stroke="#92400E55" stroke-width="6" stroke-linecap="round"/>
+      
+      <!-- Mug handle -->
+      <path d="M490 225 C540 225 545 315 488 320" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/>
+      <path d="M490 225 C540 225 545 315 488 320" fill="none" stroke="#78350F" stroke-width="5" stroke-linecap="round"/>
+      <!-- Mug body -->
+      <path d="M300 200 L500 200 L482 355 C478 370 462 378 445 378 L355 378 C338 378 322 370 318 355 Z" fill="#FFFFFF" stroke="#78350F" stroke-width="5"/>
+      <!-- Chocolate surface -->
+      <ellipse cx="400" cy="200" rx="100" ry="22" fill="#78350F"/>
+      <ellipse cx="385" cy="198" rx="45" ry="8" fill="#FFFFFF26"/>
+      <!-- Cinnamon stick -->
+      <rect x="435" y="138" width="14" height="72" rx="6" transform="rotate(24 442 174)" fill="#92400E" stroke="#451A03" stroke-width="2.5"/>
+    
+</svg>

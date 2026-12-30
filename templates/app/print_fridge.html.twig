@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Feuille de frigo — {{ week_label }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block body %}
+<div class="kk-print-page">
+  <div class="kk-print-toolbar kk-no-print">
+    <a href="{{ path('app_meal_plan', {week: week_label}) }}" class="btn btn-ghost">
+      ← Retour au planning
+    </a>
+    <p class="kk-muted">Feuille de frigo · A4 paysage (1 page)</p>
+    <button type="button" class="btn btn-primary" data-kk-print>
+      🖨 Imprimer
+    </button>
+  </div>
+
+  <section class="kk-fridge-sheet" aria-label="Feuille de frigo hebdomadaire">
+    <header class="kk-fridge-header">
+      <h1>
+        <img src="{{ asset('images/logo-mark.svg') }}" alt="" class="kk-logo-mark" aria-hidden="true">
+        Ma semaine Kookly
+      </h1>
+      <p>Semaine {{ week_label }} · du {{ week_start|date('d/m') }} au {{ week_end|date('d/m/Y') }}</p>
+    </header>
+
+    <table class="kk-fridge-week">
+      <thead>
+        <tr>
+          <th scope="col" class="kk-fridge-day-col">Jour</th>
+          <th scope="col">Déjeuner</th>
+          <th scope="col">Dîner</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for day in days %}
+          <tr class="{{ day.isToday ? 'is-today' : '' }}">
+            <th scope="row">
+              {{ day.name }}
+              <small>{{ day.shortDate }}</small>
+            </th>
+            {% for meal_type in ['LUNCH', 'DINNER'] %}
+              {% set slot = slot_grid[day.iso][meal_type]|default(null) %}
+              <td>
+                {% if slot %}
+                  <strong>{{ slot.recipe.title }}</strong>
+                  <small>
+                    {{ slot.servings }} part{{ slot.servings > 1 ? 's' : '' }}{{ slot.leftover ? ' · restes' : '' }}
+                  </small>
+                {% else %}
+                  <span class="kk-fridge-empty" aria-label="Rien de prévu"></span>
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if baking_slots is not empty %}
+      <footer class="kk-fridge-bakes">
+        <strong>🍰 Gâteaux de la semaine :</strong>
+        <span>
+          {% for slot in baking_slots %}
+            {{ slot.recipe.title }} ({{ slot.servings }} parts){{ not loop.last ? ' · ' : '' }}
+          {% endfor %}
+        </span>
+      </footer>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

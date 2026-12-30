@@ -1,0 +1,89 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Guides pratiques cuisine maison : anti-gaspi, menus de la semaine & substitutions{% endblock %}
+{% block meta_description %}Conseils concrets pour cuisiner le contenu de votre frigo sans gaspiller, organiser vos menus de la semaine, trier votre liste de courses par rayon et réussir vos substitutions.{% endblock %}
+{% block canonical %}{{ url('public_guides_index') }}{% endblock %}
+{% block structured_data %}
+  <script type="application/ld+json">{{ breadcrumb_json_ld|raw }}</script>
+{% endblock %}
+
+{% block content %}
+<div class="kk-page">
+  {% include 'fragments/_breadcrumb.html.twig' with {breadcrumbs: breadcrumbs} only %}
+
+  <header class="kk-seo-hero">
+    <div>
+      <p class="kk-kicker">📖 Magazine & méthode Kookly</p>
+      <h1>Guides pratiques pour cuisiner maison simplement</h1>
+    </div>
+    <p class="kk-lead">
+      Organisation des repas, cuisine anti-gaspi à partir du frigo, fond de placard malin et équivalences d’ingrédients : retrouvez nos dossiers pas-à-pas reliés directement aux recettes du catalogue.
+    </p>
+  </header>
+
+  <section class="kk-stack" aria-labelledby="guides-list-heading">
+    <h2 id="guides-list-heading">Nos dossiers essentiels</h2>
+
+    <div class="kk-guide-grid">
+      {% for guide in guides %}
+        <a href="{{ path('public_guide_show', {slug: guide.slug}) }}" class="kk-guide-card">
+          <div class="kk-guide-meta">
+            <span class="kk-kicker">{{ guide.emoji }} {{ guide.kicker }}</span>
+            <span>Lecture {{ guide.readingMinutes }} min</span>
+          </div>
+          <h3>{{ guide.title }}</h3>
+          <p class="kk-muted">{{ guide.lead }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="kk-stack" aria-labelledby="guides-categories-heading">
+    <div class="kk-section-head">
+      <h2 id="guides-categories-heading">Passer en cuisine par catégorie</h2>
+      <a href="{{ path('public_recipes') }}" class="kk-link">Catalogue complet →</a>
+    </div>
+
+    <div class="kk-cat-grid">
+      {% for cat in categories %}
+        <a href="{{ path('public_recipes_category', {category: cat.slug()}) }}" class="kk-cat-card">
+          <span class="kk-cat-icon" aria-hidden="true">{{ cat.fallbackEmoji() }}</span>
+          <div>
+            <h3>{{ cat.label() }}</h3>
+            <p class="kk-muted">Voir les recettes →</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="kk-stack" aria-labelledby="guides-diets-heading">
+    <div class="kk-section-head">
+      <h2 id="guides-diets-heading">Dossiers régimes & ingrédients populaires</h2>
+      <a href="{{ path('public_diets_index') }}" class="kk-link">Tous les profils nutritionnels →</a>
+    </div>
+
+    <div class="kk-pills">
+      {% for hub in diet_hubs %}
+        <a href="{{ path('public_diet_show', {slug: hub.slug}) }}" class="btn btn-outline-secondary btn-sm">
+          {{ hub.emoji }} {{ hub.label }}
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if popular_ingredients is not empty %}
+      <ul class="kk-ingredient-cloud">
+        {% for row in popular_ingredients %}
+          <li>
+            <a href="{{ path('public_ingredient_show', {slug: row.ingredient.slug}) }}" class="kk-ingredient-pill">
+              {{ ingredient_icon(row.ingredient.slug, '', 'sm') }}
+              <span>{{ row.ingredient.name }}</span>
+              <small>({{ row.recipeCount }})</small>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

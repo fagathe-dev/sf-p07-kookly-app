@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <title>Kookly — fond Olive &amp; Mist des écrans de connexion</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1D1D16"/>
+      <stop offset="0.5" stop-color="#474739"/>
+      <stop offset="1" stop-color="#5B5B4B"/>
+    </linearGradient>
+    <radialGradient id="glowMist" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#67787C" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#67787C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowOlive" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ABAB9C" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#ABAB9C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowWarm" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#D8D8D0" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#D8D8D0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="veil" cx="0.5" cy="0.5" r="0.42" gradientTransform="translate(0.5 0.5) scale(0.7 1) translate(-0.5 -0.5)">
+      <stop offset="0" stop-color="#1D1D16" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#1D1D16" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#FBFBF9" fill-opacity="0.08"/>
+    </pattern>
+
+    <symbol id="leaf" viewBox="0 0 64 64">
+      <path d="M12 52C12 26 28 12 54 10c-2 26-16 42-42 42z"/>
+      <path d="M12 52L40 24M24 40h10M30 34l2-9"/>
+    </symbol>
+    <symbol id="carrot" viewBox="0 0 64 64">
+      <path d="M44 20L14 50c-3 3 0 6 3 3l30-30"/>
+      <path d="M44 20c4-4 10-4 12-2s2 8-2 12M44 20c-2-6 0-12 4-14M47 23c6-2 12 0 14 4"/>
+      <path d="M26 38l4 4M33 31l3 3M20 44l3 3"/>
+    </symbol>
+    <symbol id="whisk" viewBox="0 0 64 64">
+      <path d="M32 6c10 8 12 20 6 30-3 4-9 4-12 0-6-10-4-22 6-30z"/>
+      <path d="M32 6c4 9 4 20 0 30M32 6c-4 9-4 20 0 30"/>
+      <path d="M32 38v20"/>
+    </symbol>
+    <symbol id="tomato" viewBox="0 0 64 64">
+      <circle cx="32" cy="36" r="20"/>
+      <path d="M32 16v-6M22 18l10 4 10-4M24 14l8 6 8-6"/>
+      <path d="M20 34c2-6 6-9 11-10"/>
+    </symbol>
+    <symbol id="lemon" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="22"/>
+      <circle cx="32" cy="32" r="17"/>
+      <path d="M32 15v34M15 32h34M20 20l24 24M44 20L20 44"/>
+    </symbol>
+    <symbol id="wheat" viewBox="0 0 64 64">
+      <path d="M32 60V14"/>
+      <path d="M32 18c-6-2-8-8-6-12 5 1 7 6 6 12zM32 18c6-2 8-8 6-12-5 1-7 6-6 12z"/>
+      <path d="M32 30c-7-2-10-8-8-13 6 1 8 7 8 13zM32 30c7-2 10-8 8-13-6 1-8 7 8 13z"/>
+      <path d="M32 42c-7-2-10-8-8-13 6 1 8 7 8 13zM32 42c7-2 10-8 8-13-6 1-8 7-8 13z"/>
+    </symbol>
+    <symbol id="avocado" viewBox="0 0 64 64">
+      <path d="M32 6c-8 0-12 10-14 18-3 8-8 14-8 22 0 10 10 14 22 14s22-4 22-14c0-8-5-14-8-22-2-8-6-18-14-18z"/>
+      <circle cx="32" cy="42" r="8"/>
+    </symbol>
+    <symbol id="pot" viewBox="0 0 64 64">
+      <path d="M10 28h44v18c0 6-4 10-10 10H20c-6 0-10-4-10-10z"/>
+      <path d="M6 28h52M26 22h12M32 22v-4M4 34h6M54 34h6"/>
+      <path d="M24 12c-2 3 2 4 0 7M32 10c-2 3 2 4 0 7M40 12c-2 3 2 4 0 7"/>
+    </symbol>
+    <symbol id="utensils" viewBox="0 0 64 64">
+      <path d="M18 6v18c0 4 3 6 6 6s6-2 6-6V6M24 6v18M24 30v28"/>
+      <path d="M44 58V6c-6 4-8 14-8 22 0 4 3 6 8 6"/>
+    </symbol>
+    <symbol id="herb" viewBox="0 0 64 64">
+      <path d="M32 60C32 40 30 24 22 8"/>
+      <path d="M30 40c-8-2-14-8-14-16 8 1 13 7 14 16zM31 30c6-3 13-3 18 2-5 5-12 5-18-2zM27 20c-6-2-9-7-8-12 6 1 8 6 8 12z"/>
+    </symbol>
+
+    <g id="motifs" fill="none" stroke="#FBFBF9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#leaf" x="70" y="80" width="96" height="96" transform="rotate(-12 118 128)"/>
+      <use href="#tomato" x="250" y="210" width="84" height="84"/>
+      <use href="#whisk" x="120" y="380" width="104" height="104" transform="rotate(24 172 432)"/>
+      <use href="#lemon" x="60" y="640" width="96" height="96"/>
+      <use href="#carrot" x="250" y="780" width="110" height="110"/>
+      <use href="#herb" x="380" y="40" width="80" height="80" transform="rotate(10 420 80)"/>
+      <use href="#wheat" x="1240" y="70" width="104" height="104" transform="rotate(14 1292 122)"/>
+      <use href="#pot" x="1420" y="230" width="110" height="110"/>
+      <use href="#avocado" x="1280" y="420" width="92" height="92" transform="rotate(-16 1326 466)"/>
+      <use href="#utensils" x="1460" y="620" width="90" height="90"/>
+      <use href="#leaf" x="1250" y="790" width="104" height="104" transform="rotate(40 1302 842)"/>
+      <use href="#tomato" x="1100" y="900" width="70" height="70"/>
+      <use href="#lemon" x="1120" y="190" width="64" height="64"/>
+      <use href="#herb" x="460" y="880" width="80" height="80" transform="rotate(-8 500 920)"/>
+      <use href="#whisk" x="1500" y="40" width="70" height="70" transform="rotate(-30 1535 75)"/>
+      <use href="#carrot" x="700" y="30" width="72" height="72" transform="rotate(90 736 66)"/>
+      <use href="#avocado" x="820" y="900" width="64" height="64"/>
+      <use href="#pot" x="40" y="250" width="70" height="70"/>
+      <use href="#wheat" x="400" y="560" width="72" height="72" transform="rotate(-18 436 596)"/>
+      <use href="#utensils" x="560" y="140" width="60" height="60" transform="rotate(12 590 170)"/>
+      <use href="#lemon" x="1500" y="420" width="60" height="60"/>
+      <use href="#herb" x="1130" y="560" width="76" height="76" transform="rotate(20 1168 598)"/>
+      <use href="#tomato" x="960" y="60" width="56" height="56"/>
+    </g>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <circle cx="260" cy="180" r="420" fill="url(#glowMist)"/>
+  <circle cx="1420" cy="880" r="460" fill="url(#glowOlive)"/>
+  <circle cx="1250" cy="120" r="360" fill="url(#glowWarm)"/>
+  <rect width="1600" height="1000" fill="url(#dots)"/>
+  <use href="#motifs" opacity="0.22"/>
+  <rect width="1600" height="1000" fill="url(#veil)"/>
+</svg>

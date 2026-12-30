@@ -1,0 +1,209 @@
+{% extends 'layouts/admin.html.twig' %}
+
+{% block title %}Administration — {{ is_edit ? 'Modifier ' ~ recipe.title : 'Nouvelle recette' }}{% endblock %}
+{% block admin_title %}{{ is_edit ? 'Édition recette' : 'Nouvelle recette' }}{% endblock %}
+
+{% block content %}
+<div
+  class="kk-page"
+  data-kk-admin-recipe-editor
+  data-recipe-id="{{ is_edit ? recipe.id.toRfc4122() : '' }}"
+  data-initial="{{ initial_json ? (initial_json|json_encode|e('html_attr')) : '' }}"
+  data-ingredients="{{ ingredients_json|json_encode|e('html_attr') }}"
+>
+  <header class="kk-page-header">
+    <div>
+      <a href="{{ path('admin_recipes') }}" class="kk-back">← Retour à la liste des recettes</a>
+      <h1>{{ is_edit ? recipe.title : 'Nouvelle recette' }}</h1>
+    </div>
+    {% if is_edit and recipe.published %}
+      <a href="{{ path('public_recipe_show', {slug: recipe.slug}) }}" class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener">
+        Voir la fiche publique ↗
+      </a>
+    {% endif %}
+  </header>
+
+  <p class="kk-error" data-kk-recipe-editor-error hidden></p>
+
+  <form class="kk-editor" data-kk-recipe-editor-form>
+    <div class="kk-editor-main">
+      <section class="card" aria-labelledby="ed-info-heading">
+        <div class="card-body kk-form">
+          <h2 id="ed-info-heading">Informations générales</h2>
+
+          <div class="kk-grid-2">
+            <div class="kk-field">
+              <label for="ed-title" class="form-label">Titre</label>
+              <input
+                type="text"
+                id="ed-title"
+                name="title"
+                class="form-control"
+                maxlength="160"
+                value="{{ initial_json ? initial_json.title : '' }}"
+                required
+              >
+            </div>
+            <div class="kk-field">
+              <label for="ed-slug" class="form-label">Slug SEO (auto si vide)</label>
+              <input
+                type="text"
+                id="ed-slug"
+                name="slug"
+                class="form-control kk-mono"
+                maxlength="180"
+                value="{{ initial_json ? initial_json.slug : '' }}"
+                pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+              >
+            </div>
+          </div>
+
+          <div class="kk-field">
+            <label for="ed-desc" class="form-label">Description courte (chapô & meta description SEO)</label>
+            <textarea id="ed-desc" name="description" rows="3" class="form-control" maxlength="5000">{{ initial_json ? initial_json.description : '' }}</textarea>
+          </div>
+
+          <div class="kk-grid-3">
+            <div class="kk-field">
+              <label for="ed-category" class="form-label">Catégorie</label>
+              <select id="ed-category" name="category" class="form-select">
+                {% for cat in categories %}
+                  <option value="{{ cat.value }}" {{ initial_json and initial_json.category == cat.value ? 'selected' : '' }}>
+                    {{ cat.label() }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="kk-field">
+              <label for="ed-difficulty" class="form-label">Difficulté (1 à 5)</label>
+              <input type="number" id="ed-difficulty" name="difficulty" class="form-control" min="1" max="5" value="{{ initial_json ? initial_json.difficulty : 1 }}" required>
+            </div>
+
+            <div class="kk-field">
+              <label for="ed-servings" class="form-label">Parts de base</label>
+              <input type="number" id="ed-servings" name="baseServings" class="form-control" min="1" max="24" value="{{ initial_json ? initial_json.baseServings : 2 }}" required>
+            </div>
+          </div>
+
+          <div class="kk-grid-3">
+            <div class="kk-field">
+              <label for="ed-prep" class="form-label">Préparation (min)</label>
+              <input type="number" id="ed-prep" name="prepTimeMinutes" class="form-control" min="0" max="1440" value="{{ initial_json ? initial_json.prepTimeMinutes : 15 }}" required>
+            </div>
+
+            <div class="kk-field">
+              <label for="ed-cook" class="form-label">Cuisson (min)</label>
+              <input type="number" id="ed-cook" name="cookTimeMinutes" class="form-control" min="0" max="1440" value="{{ initial_json ? initial_json.cookTimeMinutes : 20 }}" required>
+            </div>
+
+            <div class="kk-field">
+              <label for="ed-kcal" class="form-label">Calories / part (kcal)</label>
+              <input type="number" id="ed-kcal" name="kcalPerServing" class="form-control" min="0" max="5000" value="{{ initial_json ? initial_json.kcalPerServing : 350 }}" required>
+            </div>
+          </div>
+
+          <label class="form-check form-switch">
+            <input
+              type="checkbox"
+              name="isWeightLoss"
+              class="form-check-input"
+              role="switch"
+              {{ initial_json and initial_json.isWeightLoss ? 'checked' : '' }}
+            >
+            <span class="form-check-label">Compatible « Objectif légèreté »</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="ed-lines-heading">
+        <div class="card-body kk-stack">
+          <div class="kk-section-head">
+            <h2 id="ed-lines-heading">Composition (ingrédients)</h2>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-kk-add-line>
+              + Ajouter un ingrédient
+            </button>
+          </div>
+
+          <ul class="kk-lines" data-kk-lines-list></ul>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="ed-steps-heading">
+        <div class="card-body kk-stack">
+          <div class="kk-section-head">
+            <h2 id="ed-steps-heading">Étapes de préparation</h2>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-kk-add-step>
+              + Ajouter une étape
+            </button>
+          </div>
+
+          <ol class="kk-steps-editor" data-kk-steps-list></ol>
+        </div>
+      </section>
+    </div>
+
+    <aside class="kk-editor-side">
+      <section class="card">
+        <div class="card-body kk-form">
+          <h2>Publication</h2>
+          <div class="kk-field">
+            <label for="ed-status" class="form-label">Statut éditorial</label>
+            <select id="ed-status" name="status" class="form-select">
+              {% for st in statuses %}
+                <option value="{{ st.value }}" {{ initial_json and initial_json.status == st.value ? 'selected' : '' }}>
+                  {{ st.label() }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <span class="form-label">Régimes publics déduits en direct</span>
+            <div class="kk-badges" data-kk-computed-diets>
+              <span class="kk-muted">Ajoutez des ingrédients…</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary kk-block" data-kk-recipe-save>
+            Enregistrer la recette
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-body kk-form">
+          <h2>Visuel (16:10)</h2>
+          <div class="kk-recipe-image" data-kk-image-preview>
+            {% if initial_json and initial_json.imageUrl %}
+              <img src="{{ initial_json.imageUrl }}" alt="Aperçu">
+            {% else %}
+              <span class="kk-recipe-image-fallback" aria-hidden="true">🍲</span>
+            {% endif %}
+          </div>
+
+          <input
+            type="text"
+            name="imageUrl"
+            class="form-control kk-mono"
+            placeholder="images/recipes/... ou uploads/recipes/..."
+            value="{{ is_edit ? recipe.imagePath : (initial_json ? (initial_json.imageUrl ?? '') : '') }}"
+            data-kk-image-path
+          >
+
+          <label class="btn btn-outline-primary btn-sm kk-block">
+            <span data-kk-upload-label>Téléverser un fichier image</span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif,image/svg+xml"
+              class="visually-hidden"
+              data-kk-image-file
+            >
+          </label>
+          <small class="kk-hint">JPEG, PNG, WebP, AVIF ou SVG · 5 Mo max · stocké en chemin relatif.</small>
+        </div>
+      </section>
+    </aside>
+  </form>
+</div>
+{% endblock %}

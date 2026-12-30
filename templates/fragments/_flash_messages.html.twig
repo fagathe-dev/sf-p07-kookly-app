@@ -1,0 +1,12 @@
+{% for label, messages in app.flashes %}
+  {% set alert_type = {error: 'danger', notice: 'info'}[label] ?? label %}
+  {% set alert_icon = {success: 'ri-checkbox-circle-line', danger: 'ri-close-circle-line', warning: 'ri-alert-line'}[alert_type] ?? 'ri-information-line' %}
+
+  {% for message in messages %}
+    <div class="alert alert-soft-{{ alert_type }} alert-dismissible" role="{{ alert_type == 'danger' ? 'alert' : 'status' }}" data-flash="{{ alert_type }}">
+      <i class="{{ alert_icon }} alert-icon" aria-hidden="true"></i>
+      <div class="alert-content">{{ message }}</div>
+      <button type="button" class="btn-close" data-ds-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+  {% endfor %}
+{% endfor %}

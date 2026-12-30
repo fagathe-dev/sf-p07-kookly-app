@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block body %}
+<main class="layout-auth kk-auth" id="main-content" tabindex="-1" style="--kk-auth-bg: url('{{ asset('images/auth-bg.svg') }}');">
+  <p class="kk-auth-tagline" aria-hidden="true">Cuisiner selon vos envies, sans rien gaspiller.</p>
+
+  <div class="auth-card{% if wide is defined and wide %} kk-onboarding-card{% endif %}">
+    <header class="auth-header">
+      <a href="{{ path('public_home') }}" class="kk-brand" aria-label="{{ APP_NAME }} — accueil">
+        {% include 'components/_logo.html.twig' with {badge: auth_badge ?? null} only %}
+      </a>
+      <h1 class="kk-auth-title">{% block auth_title %}Connexion{% endblock %}</h1>
+      {% block auth_subtitle_block %}
+        {% if auth_subtitle is defined and auth_subtitle %}
+          <p class="kk-auth-subtitle">{{ auth_subtitle }}</p>
+        {% endif %}
+      {% endblock %}
+      {% block auth_header_extra %}{% endblock %}
+    </header>
+
+    <div class="auth-body kk-form">
+      {% include 'fragments/_flash_messages.html.twig' %}
+      {% block content %}{% endblock %}
+    </div>
+
+    {% block auth_footer %}{% endblock %}
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,41 @@
+<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE4E6"/>
+      <stop offset="1" stop-color="#FECDD3"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <circle cx="560" cy="60" r="110" fill="#FFFFFF" fill-opacity="0.22"/>
+  <circle cx="70" cy="330" r="95" fill="#FFFFFF" fill-opacity="0.22"/>
+  
+    <g transform="translate(320, 185)">
+      <circle cx="0" cy="0" r="106" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="5"/>
+      <circle cx="0" cy="0" r="84" fill="none" stroke="#FDA4AF" stroke-width="1.5" stroke-dasharray="6 6"/>
+      <ellipse cx="-22" cy="-12" rx="44" ry="32" fill="#E11D48" fill-opacity="0.85"/>
+      <ellipse cx="30" cy="18" rx="38" ry="28" fill="#F59E0B" fill-opacity="0.88"/>
+      <circle cx="26" cy="-26" r="18" fill="#10B981" fill-opacity="0.9"/>
+      <circle cx="-32" cy="30" r="16" fill="#EF4444" fill-opacity="0.9"/>
+    </g>
+  <g transform="translate(28, 24)">
+    <rect x="0" y="0" width="180" height="30" rx="15" fill="#9F1239"/>
+    <text x="90" y="20" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="800" letter-spacing="1" fill="#FFFFFF">PLAT • ★☆☆☆☆</text>
+  </g>
+  <g transform="translate(476, 24)">
+    <rect x="0" y="0" width="136" height="30" rx="15" fill="#FFFFFF" fill-opacity="0.92"/>
+    <text x="68" y="20" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="700" fill="#9F1239">27 min • 430 kcal</text>
+  </g>
+  <g transform="translate(36, 344)">
+        <rect x="0" y="0" width="138" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.92" stroke="#FDA4AF" stroke-width="1.5"/>
+        <text x="69" y="18" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" fill="#1E293B">Riz basmati</text>
+      </g><g transform="translate(182, 344)">
+        <rect x="0" y="0" width="138" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.92" stroke="#FDA4AF" stroke-width="1.5"/>
+        <text x="69" y="18" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" fill="#1E293B">Filet de blanc …</text>
+      </g><g transform="translate(328, 344)">
+        <rect x="0" y="0" width="138" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.92" stroke="#FDA4AF" stroke-width="1.5"/>
+        <text x="69" y="18" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" fill="#1E293B">Petits pois dou…</text>
+      </g><g transform="translate(474, 344)">
+        <rect x="0" y="0" width="138" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.92" stroke="#FDA4AF" stroke-width="1.5"/>
+        <text x="69" y="18" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" fill="#1E293B">Poivron rouge</text>
+      </g>
+</svg>

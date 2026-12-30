@@ -1,0 +1,13 @@
+{% set size_class = size is defined and size in ['sm', 'lg'] ? ' kk-logo-' ~ size : '' %}
+{% set mark_only = mark_only ?? false %}
+<span class="kk-logo{{ size_class }}">
+  <img class="kk-logo-mark" src="{{ asset(APP_LOGO) }}" alt="" width="36" height="36">
+  {% if not mark_only %}
+    <span class="kk-logo-name">
+      <span>K<span class="kk-logo-oo">oo</span>kly</span>
+      {% if badge is defined and badge %}
+        <span class="kk-logo-badge">{{ badge }}</span>
+      {% endif %}
+    </span>
+  {% endif %}
+</span>

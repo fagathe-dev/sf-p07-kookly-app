@@ -1,0 +1,130 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Index des ingrédients par rayon & idées recettes anti-gaspi{% endblock %}
+{% block meta_description %}Explorez les {{ all_ingredients|length }} ingrédients du garde-manger Kookly classés par rayon (fruits & légumes, frais, protéines, épicerie, placard) et trouvez vos recettes en quelques clics.{% endblock %}
+{% block canonical %}{{ url('public_ingredients_index') }}{% endblock %}
+{% block structured_data %}
+  <script type="application/ld+json">{{ breadcrumb_json_ld|raw }}</script>
+{% endblock %}
+
+{% block content %}
+<div class="kk-page">
+  {% include 'fragments/_breadcrumb.html.twig' with {breadcrumbs: breadcrumbs} only %}
+
+  <header class="kk-seo-hero">
+    <div>
+      <p class="kk-kicker">🥕 Garde-manger & rayons</p>
+      <h1>Cuisiner par ingrédient : l’index anti-gaspi Kookly</h1>
+    </div>
+    <p class="kk-lead">
+      Sélectionnez les aliments disponibles dans votre cuisine ou parcourez nos {{ all_ingredients|length }} fiches ingrédients classées par rayon de magasin pour découvrir toutes les recettes associées, leurs conseils de conservation et leurs alternatives.
+    </p>
+  </header>
+
+  <section class="card kk-filter-card" aria-labelledby="ingredients-compose-heading">
+    <form method="get" action="{{ path('public_recipes') }}" class="card-body kk-form">
+      <div>
+        <h2 id="ingredients-compose-heading">Que souhaitez-vous cuisiner aujourd’hui ?</h2>
+        <p class="kk-muted">Ajoutez ou retirez un ou plusieurs ingrédients ci-dessous pour filtrer instantanément le catalogue de recettes.</p>
+      </div>
+
+      <div class="kk-autocomplete-row">
+        <div class="kk-field">
+          <label for="ingredients-hub-autocomplete" class="form-label">Ingrédients à associer</label>
+          <select
+            id="ingredients-hub-autocomplete"
+            name="ingredients[]"
+            multiple
+            data-ds-autocomplete
+            data-ds-placeholder="Tapez un ingrédient à ajouter (ex. pomme, œuf, courgette, poulet, chocolat)…"
+          >
+            {% for ing in all_ingredients %}
+              <option
+                value="{{ ing.slug }}"
+                data-description="{{ ing.aisle.label() }}"
+                {% if ing.pantryStaple %}data-badge="Placard"{% endif %}
+              >{{ ing.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          Trouver les recettes →
+        </button>
+      </div>
+    </form>
+  </section>
+
+  {% if popular_ingredients is not empty %}
+    <section class="kk-stack" aria-labelledby="popular-ingredients-heading">
+      <div class="kk-section-head">
+        <h2 id="popular-ingredients-heading">Les incontournables les plus cuisinés</h2>
+        <a href="{{ path('public_recipes') }}" class="kk-link">Voir tout le catalogue →</a>
+      </div>
+
+      <ul class="kk-ingredient-cloud">
+        {% for row in popular_ingredients %}
+          <li>
+            <a href="{{ path('public_ingredient_show', {slug: row.ingredient.slug}) }}" class="kk-ingredient-pill">
+              {{ ingredient_icon(row.ingredient.slug, '', 'sm') }}
+              <span>{{ row.ingredient.name }}</span>
+              <small>({{ row.recipeCount }})</small>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% for group in aisle_groups %}
+    <section class="kk-stack" id="rayon-{{ group.aisle.value|lower }}" aria-labelledby="aisle-heading-{{ group.aisle.value|lower }}">
+      <div class="kk-section-head">
+        <h2 id="aisle-heading-{{ group.aisle.value|lower }}">Rayon {{ group.aisle.label() }}</h2>
+        <span class="kk-muted">{{ group.items|length }} ingrédient{{ group.items|length > 1 ? 's' : '' }}</span>
+      </div>
+
+      <ul class="kk-ingredient-cloud">
+        {% for item in group.items %}
+          <li>
+            <a href="{{ path('public_ingredient_show', {slug: item.ingredient.slug}) }}" class="kk-ingredient-pill">
+              {{ ingredient_icon(item.ingredient.slug, '', 'sm') }}
+              <span>{{ item.ingredient.name }}</span>
+              {% if item.recipeCount > 0 %}
+                <small>{{ item.recipeCount }} recette{{ item.recipeCount > 1 ? 's' : '' }}</small>
+              {% endif %}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+
+  <section class="kk-stack" aria-labelledby="ingredients-crosslinks-heading">
+    <div class="kk-section-head">
+      <h2 id="ingredients-crosslinks-heading">Poursuivre avec nos guides & dossiers nutrition</h2>
+      <a href="{{ path('public_guides_index') }}" class="kk-link">Tous les guides pratiques →</a>
+    </div>
+
+    <div class="kk-guide-grid">
+      {% for guide in guides|slice(0, 2) %}
+        <a href="{{ path('public_guide_show', {slug: guide.slug}) }}" class="kk-guide-card">
+          <div class="kk-guide-meta">
+            <span class="kk-kicker">{{ guide.emoji }} {{ guide.kicker }}</span>
+            <span>Lecture {{ guide.readingMinutes }} min</span>
+          </div>
+          <h3>{{ guide.title }}</h3>
+          <p class="kk-muted">{{ guide.lead }}</p>
+        </a>
+      {% endfor %}
+    </div>
+
+    <div class="kk-pills">
+      {% for hub in diet_hubs %}
+        <a href="{{ path('public_diet_show', {slug: hub.slug}) }}" class="btn btn-outline-secondary btn-sm">
+          {{ hub.emoji }} {{ hub.label }}
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

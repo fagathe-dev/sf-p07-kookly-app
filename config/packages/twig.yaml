@@ -1,0 +1,14 @@
+twig:
+    file_name_pattern: '*.twig'
+    form_themes:
+        - 'bootstrap_5_layout.html.twig'
+    globals:
+        APP_NAME: '%env(resolve:APP_NAME)%'
+        DEFAULT_URI: '%env(resolve:DEFAULT_URI)%'
+        APP_LOGO: '%env(resolve:LOGO_PATH)%'
+        APP_FAVICON: '%env(resolve:FAVICON_PATH)%'
+        DESIGN_SYSTEM_URL: '%env(resolve:DESIGN_SYSTEM_URL)%'
+
+when@test:
+    twig:
+        strict_variables: true

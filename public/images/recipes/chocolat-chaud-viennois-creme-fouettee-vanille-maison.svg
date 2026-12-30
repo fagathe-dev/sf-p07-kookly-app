@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Chocolat chaud viennois et sa crème fouettée vanillée maison">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F5F5F4"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" rx="24" fill="url(#bgGrad)"/>
+  <circle cx="130" cy="110" r="70" fill="#57534E" opacity="0.08"/>
+  <circle cx="680" cy="390" r="95" fill="#57534E" opacity="0.09"/>
+  
+      <ellipse cx="400" cy="378" rx="175" ry="26" fill="#00000014"/>
+      
+        <path d="M310 198 C310 160 350 155 370 165 C375 135 425 135 430 165 C455 155 490 165 490 198 Z" fill="#FFFBEB" stroke="#E7E5E4" stroke-width="4"/>
+        <path d="M355 162 C365 128 435 128 445 162" fill="#FFFFFF" stroke="#E7E5E4" stroke-width="3"/>
+        <circle cx="395" cy="148" r="3" fill="#78350F"/>
+        <circle cx="412" cy="158" r="2.5" fill="#78350F"/>
+        <circle cx="378" cy="166" r="2.5" fill="#78350F"/>
+      
+      <!-- Mug handle -->
+      <path d="M490 225 C540 225 545 315 488 320" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/>
+      <path d="M490 225 C540 225 545 315 488 320" fill="none" stroke="#57534E" stroke-width="5" stroke-linecap="round"/>
+      <!-- Mug body -->
+      <path d="M300 200 L500 200 L482 355 C478 370 462 378 445 378 L355 378 C338 378 322 370 318 355 Z" fill="#FFFFFF" stroke="#57534E" stroke-width="5"/>
+      <!-- Chocolate surface -->
+      <ellipse cx="400" cy="200" rx="100" ry="22" fill="#57534E"/>
+      <ellipse cx="385" cy="198" rx="45" ry="8" fill="#FFFFFF26"/>
+      <!-- Cinnamon stick -->
+      <rect x="435" y="138" width="14" height="72" rx="6" transform="rotate(24 442 174)" fill="#92400E" stroke="#451A03" stroke-width="2.5"/>
+    
+</svg>

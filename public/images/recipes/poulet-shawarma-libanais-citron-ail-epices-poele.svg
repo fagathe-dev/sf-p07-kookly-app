@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Poulet shawarma libanais mariné au citron, ail, cumin et 4 épices (sans gluten, sans lactose)">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FEFCE8"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" rx="24" fill="url(#bgGrad)"/>
+  <circle cx="130" cy="110" r="70" fill="#CA8A04" opacity="0.08"/>
+  <circle cx="680" cy="390" r="95" fill="#CA8A04" opacity="0.09"/>
+  
+      <ellipse cx="400" cy="370" rx="220" ry="30" fill="#00000014"/>
+      <!-- Warm plate -->
+      <ellipse cx="400" cy="285" rx="215" ry="95" fill="#FFFFFF" stroke="#52525B" stroke-width="5"/>
+      <ellipse cx="400" cy="285" rx="185" ry="76" fill="#FAFAF9" stroke="#E4E4E7" stroke-width="3"/>
+      <!-- Spiced meat strips / kebab mound -->
+      <ellipse cx="375" cy="275" rx="105" ry="52" fill="#CA8A04"/>
+      <path d="M300 265 Q340 245 385 265" fill="none" stroke="#451A03" stroke-width="8" stroke-linecap="round" opacity="0.5"/>
+      <path d="M315 288 Q365 268 425 288" fill="none" stroke="#451A03" stroke-width="8" stroke-linecap="round" opacity="0.5"/>
+      <path d="M335 250 Q385 235 440 255" fill="none" stroke="#FDE68A" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
+      <!-- Fresh salad & tomato & white sauce -->
+      <circle cx="485" cy="260" r="24" fill="#EF4444" stroke="#991B1B" stroke-width="3"/>
+      <circle cx="510" cy="295" r="22" fill="#22C55E" stroke="#15803D" stroke-width="3"/>
+      <circle cx="460" cy="315" r="28" fill="#FFFBEB" stroke="#D4D4D8" stroke-width="3"/>
+      <circle cx="458" cy="312" r="4" fill="#15803D"/>
+      <circle cx="468" cy="318" r="3.5" fill="#15803D"/>
+    
+</svg>

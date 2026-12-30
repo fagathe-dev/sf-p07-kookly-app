@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste de courses — {{ week_label }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block body %}
+<div class="kk-print-page">
+  <div class="kk-print-toolbar kk-no-print">
+    <a href="{{ path('app_meal_plan', {week: week_label}) }}" class="btn btn-ghost">
+      ← Retour au planning
+    </a>
+    <p class="kk-muted">Liste de courses · A4 portrait</p>
+    <button type="button" class="btn btn-primary" data-kk-print>
+      🖨 Imprimer
+    </button>
+  </div>
+
+  <section class="kk-shopping-sheet" aria-label="Liste de courses imprimable">
+    <header class="kk-fridge-header">
+      <h1>
+        <img src="{{ asset('images/logo-mark.svg') }}" alt="" class="kk-logo-mark" aria-hidden="true">
+        Liste de courses
+      </h1>
+      <p>
+        Du {{ week_start|date('d/m') }} au {{ week_end|date('d/m/Y') }} · {{ shopping.totalItems }} article{{ shopping.totalItems > 1 ? 's' : '' }} à acheter
+      </p>
+    </header>
+
+    {% if shopping.totalItems == 0 %}
+      <p class="kk-shopping-empty">Rien à acheter : tout est déjà en stock ou dans vos placards !</p>
+    {% else %}
+      <div class="kk-shopping-columns">
+        {% for group in shopping.aisles %}
+          <section class="kk-fridge-aisle">
+            <h2>{{ aisle_labels[group.aisle]|default(group.aisle) }}</h2>
+            <ul>
+              {% for item in group.items %}
+                <li>
+                  <span class="kk-fridge-box" aria-hidden="true"></span>
+                  {{ ingredient_icon(item.slug, '', 'sm') }}
+                  <span>{{ item.name }}</span>
+                  <span class="kk-fridge-qty">
+                    {{ item.quantity|kookly_qty }} {{ unit_labels[item.unit]|default(item.unit) }}
+                  </span>
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

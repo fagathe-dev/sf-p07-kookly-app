@@ -1,0 +1,183 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Mon Frigo & Placards{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div
+  class="kk-page"
+  data-kk-fridge-root
+  data-ingredients="{{ ingredients_json|json_encode|e('html_attr') }}"
+  data-pantry="{{ pantry_ids|json_encode|e('html_attr') }}"
+  data-default-diets="{{ default_diets|json_encode|e('html_attr') }}"
+  data-default-servings="{{ member.defaultServings }}"
+>
+  <header class="kk-page-header">
+    <div>
+      <p class="kk-kicker">Anti-gaspi & inspiration</p>
+      <h1>Mon Frigo & Placards</h1>
+      <p class="kk-muted">Ajoutez vos ingrédients disponibles : les recettes les plus prêtes remontent immédiatement.</p>
+    </div>
+
+    <div class="kk-shuffle" data-kk-shuffle-bar>
+      <label for="shuffle-mode" class="visually-hidden">Périmètre du tirage aléatoire</label>
+      <select id="shuffle-mode" class="form-select form-select-sm" data-select-inline data-menu-align="end" data-kk-shuffle-mode>
+        <option value="ALL">Tout le catalogue compatible</option>
+        <option value="COOKED">Mes valeurs sûres (Déjà fait)</option>
+      </select>
+      <button type="button" class="btn btn-primary btn-sm" data-kk-shuffle-btn>
+        🎲 Shuffle recette
+      </button>
+    </div>
+  </header>
+
+  <section class="card kk-filter-card" aria-labelledby="pantry-stock-heading">
+    <form method="post" action="{{ path('app_pantry') }}" class="card-body kk-form" data-kk-pantry-form>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+
+      <div class="kk-section-head">
+        <h2 id="pantry-stock-heading">En stock dans ma cuisine (<span data-kk-pantry-count>{{ pantry_items|length }}</span>)</h2>
+        <div class="kk-toolbar">
+          <button
+            type="button"
+            class="btn btn-ghost-secondary btn-sm"
+            data-kk-pantry-clear
+            {{ pantry_items is empty ? 'hidden' : '' }}
+          >
+            Vider le frigo
+          </button>
+          <button type="submit" class="btn btn-primary btn-sm">
+            Enregistrer mon stock
+          </button>
+        </div>
+      </div>
+
+      <div class="kk-field">
+        <label for="pantry-autocomplete" class="form-label">
+          Ajouter ou retirer des ingrédients disponibles
+        </label>
+        <select
+          id="pantry-autocomplete"
+          name="ingredientIds[]"
+          multiple
+          data-ds-autocomplete
+          data-ds-placeholder="Rechercher un ingrédient (ex. pommes, œufs, courgette, citron, riz)…"
+          data-kk-pantry-select
+        >
+          {% for ing in all_ingredients %}
+            <option
+              value="{{ ing.id.toRfc4122() }}"
+              data-description="{{ ing.aisle.label() }}"
+              {% if ing.pantryStaple %}data-badge="Placard"{% endif %}
+              {{ ing.id.toRfc4122() in pantry_ids ? 'selected' : '' }}
+            >{{ ing.name }}</option>
+          {% endfor %}
+        </select>
+        <small class="kk-hint">
+          Tapez les premières lettres pour ajouter un ingrédient, ou cliquez sur la croix d’une pastille pour le retirer.
+        </small>
+      </div>
+    </form>
+  </section>
+
+  <section class="card kk-filter-card" aria-label="Filtres de session et Mode Invités">
+    <div class="card-body kk-filter-panel">
+      <div class="kk-banner" data-kk-session-banner {{ guest_mode ? '' : 'hidden' }}>
+        <span data-kk-session-banner-text>
+          Mode Invités actif (4 parts) : vos régimes habituels sont suspendus pour cette session, vos ingrédients bannis restent exclus.
+        </span>
+        <button type="button" class="btn btn-outline-primary btn-sm" data-kk-session-reset>
+          Revenir à mon profil
+        </button>
+      </div>
+
+      <div class="kk-filter-row">
+        <label for="fridge-q" class="visually-hidden">Rechercher une recette</label>
+        <input
+          type="search"
+          id="fridge-q"
+          class="form-control kk-search"
+          value="{{ search_query }}"
+          placeholder="Filtrer par nom de recette…"
+          data-kk-fridge-q
+        >
+
+        <label for="fridge-category" class="visually-hidden">Catégorie</label>
+        <select id="fridge-category" class="form-select kk-select" data-select-inline data-kk-fridge-category>
+          <option value="">Toutes les catégories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.value }}" {{ current_category and current_category.value == cat.value ? 'selected' : '' }}>
+              {{ cat.label() }}
+            </option>
+          {% endfor %}
+        </select>
+
+        <label class="form-check form-switch">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            role="switch"
+            data-kk-guest-toggle
+            {{ guest_mode ? 'checked' : '' }}
+          >
+          <span class="form-check-label"><strong>Mode Invités</strong> (4 parts)</span>
+        </label>
+      </div>
+
+      <div class="kk-pills" role="group" aria-label="Filtres alimentaires de la session">
+        {% for diet in all_diets %}
+          <label class="form-check">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              value="{{ diet.value }}"
+              data-kk-fridge-diet
+              {{ diet.value in active_diets ? 'checked' : '' }}
+              {{ guest_mode ? 'disabled' : '' }}
+            >
+            <span class="form-check-label">{{ diet.label() }}</span>
+          </label>
+        {% endfor %}
+
+        <label class="form-check">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            value="1"
+            data-kk-fridge-light
+            {{ weight_loss ? 'checked' : '' }}
+          >
+          <span class="form-check-label">Objectif légèreté</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <p class="kk-error" data-kk-fridge-error hidden></p>
+
+  <div class="kk-section-head">
+    <p class="kk-muted" data-kk-fridge-count>
+      {{ total_matches }} recette{{ total_matches > 1 ? 's' : '' }} compatible{{ total_matches > 1 ? 's' : '' }}
+    </p>
+  </div>
+
+  <div class="kk-recipe-grid" data-kk-fridge-results>
+    {% if scored_recipes is empty %}
+      <div class="card kk-empty" style="grid-column: 1 / -1;">
+        <p class="kk-empty-title">Aucune recette compatible avec ces filtres.</p>
+        <p class="kk-muted">Essayez le Mode Invités ou décochez un filtre de session.</p>
+      </div>
+    {% else %}
+      {% for row in scored_recipes %}
+        {% set recipe = row.recipe %}
+        {% include 'components/_recipe_card.html.twig' with {
+          recipe: recipe,
+          match: row.match,
+          notebook: notebook_map[recipe.id.toRfc4122()]|default(null),
+          badges: public_badges[recipe.id.toRfc4122()]|default([])
+        } only %}
+      {% endfor %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

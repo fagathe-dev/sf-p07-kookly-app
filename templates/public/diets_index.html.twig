@@ -1,0 +1,86 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Régimes alimentaires & cuisine équilibrée : nos dossiers et recettes{% endblock %}
+{% block meta_description %}Cuisine vegan, sans gluten, sans lactose, sans légumineuses, sans champignons ou assiettes légères : explorez nos guides nutritionnels et nos recettes adaptées.{% endblock %}
+{% block canonical %}{{ url('public_diets_index') }}{% endblock %}
+{% block structured_data %}
+  <script type="application/ld+json">{{ breadcrumb_json_ld|raw }}</script>
+{% endblock %}
+
+{% block content %}
+<div class="kk-page">
+  {% include 'fragments/_breadcrumb.html.twig' with {breadcrumbs: breadcrumbs} only %}
+
+  <header class="kk-seo-hero">
+    <div>
+      <p class="kk-kicker">🌿 Régimes & équilibre alimentaire</p>
+      <h1>Adapter sa cuisine maison à chaque profil alimentaire</h1>
+    </div>
+    <p class="kk-lead">
+      Sur Kookly, la compatibilité nutritionnelle d’une recette n’est jamais déclarative : elle est calculée ingrédient par ingrédient pour garantir des assiettes sûres, gourmandes et simples à préparer au quotidien.
+    </p>
+  </header>
+
+  <section class="kk-stack" aria-labelledby="diets-hub-grid-heading">
+    <div class="kk-section-head">
+      <h2 id="diets-hub-grid-heading">Choisissez un dossier nutritionnel</h2>
+      <a href="{{ path('public_recipes') }}" class="kk-link">Croiser plusieurs filtres au catalogue →</a>
+    </div>
+
+    <div class="kk-guide-grid">
+      {% for card in diet_cards %}
+        {% set hub = card.hub %}
+        <a href="{{ path('public_diet_show', {slug: hub.slug}) }}" class="kk-guide-card">
+          <div class="kk-guide-meta">
+            <span class="kk-kicker">{{ hub.emoji }} {{ hub.kicker }}</span>
+            <span>{{ card.recipeCount }} recette{{ card.recipeCount > 1 ? 's' : '' }}</span>
+          </div>
+          <h3>{{ hub.title }}</h3>
+          <p class="kk-muted">{{ hub.lead }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if popular_ingredients is not empty %}
+    <section class="kk-stack" aria-labelledby="diets-ingredients-heading">
+      <div class="kk-section-head">
+        <h2 id="diets-ingredients-heading">Ingrédients bruts incontournables</h2>
+        <a href="{{ path('public_ingredients_index') }}" class="kk-link">Parcourir les rayons →</a>
+      </div>
+
+      <ul class="kk-ingredient-cloud">
+        {% for row in popular_ingredients %}
+          <li>
+            <a href="{{ path('public_ingredient_show', {slug: row.ingredient.slug}) }}" class="kk-ingredient-pill">
+              {{ ingredient_icon(row.ingredient.slug, '', 'sm') }}
+              <span>{{ row.ingredient.name }}</span>
+              <small>({{ row.recipeCount }})</small>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <section class="kk-stack" aria-labelledby="diets-guides-heading">
+    <div class="kk-section-head">
+      <h2 id="diets-guides-heading">Guides de substitutions & organisation</h2>
+      <a href="{{ path('public_guides_index') }}" class="kk-link">Tous nos guides →</a>
+    </div>
+
+    <div class="kk-guide-grid">
+      {% for guide in guides %}
+        <a href="{{ path('public_guide_show', {slug: guide.slug}) }}" class="kk-guide-card">
+          <div class="kk-guide-meta">
+            <span class="kk-kicker">{{ guide.emoji }} {{ guide.kicker }}</span>
+            <span>Lecture {{ guide.readingMinutes }} min</span>
+          </div>
+          <h3>{{ guide.title }}</h3>
+          <p class="kk-muted">{{ guide.lead }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Personnaliser mon profil culinaire{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="kk-page" style="align-items: center;">
+  <section
+    class="card kk-onboarding-card kk-filter-card"
+    data-kk-onboarding
+    data-couple-diets="{{ couple_diets|json_encode|e('html_attr') }}"
+  >
+    <div class="card-body kk-stack">
+      <div>
+        <p class="kk-kicker">Bienvenue sur Kookly</p>
+        <h1>Configurons votre espace en 3 étapes</h1>
+        <ol class="kk-stepper-dots" aria-label="Progression">
+          <li class="active" data-kk-step-dot="0"><span>1</span> Régimes</li>
+          <li data-kk-step-dot="1"><span>2</span> Objectif & parts</li>
+          <li data-kk-step-dot="2"><span>3</span> Ingrédients bannis</li>
+        </ol>
+      </div>
+
+      <form method="post" action="{{ path('app_onboarding') }}" class="kk-form" data-kk-onboarding-form>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+
+        <div class="kk-stack" data-kk-onboarding-step="0">
+          <div>
+            <h2>Vos filtres alimentaires</h2>
+            <p class="kk-muted">Sélectionnez les régimes ou restrictions à appliquer par défaut dans votre espace.</p>
+          </div>
+
+          <button type="button" class="kk-shortcut" data-kk-couple-shortcut>
+            <span aria-hidden="true">💑</span>
+            <span>
+              <strong>Raccourci « Profil Couple »</strong>
+              <small class="kk-muted">Active Vegan + Sans gluten + Sans lactose en un clic</small>
+            </span>
+          </button>
+
+          <div class="kk-pills" role="group" aria-label="Régimes alimentaires">
+            {% for diet in all_diets %}
+              <label class="form-check">
+                <input
+                  type="checkbox"
+                  name="diets[]"
+                  value="{{ diet.value }}"
+                  class="form-check-input"
+                  data-kk-onboarding-diet
+                  {{ diet.value in selected_diets ? 'checked' : '' }}
+                >
+                <span class="form-check-label">
+                  {{ diet.label() }}
+                  {% if not diet.isPublicBadge() %}
+                    <small class="kk-muted">(filtre privé)</small>
+                  {% endif %}
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="kk-stack" data-kk-onboarding-step="1" hidden>
+          <div>
+            <h2>Objectif nutritionnel & foyer</h2>
+            <p class="kk-muted">Vos quantités de recettes et vos restes seront calculés selon ce nombre de parts.</p>
+          </div>
+
+          <div class="kk-goal-grid" role="radiogroup" aria-label="Objectif nutritionnel">
+            {% for goal in goals %}
+              <label class="kk-goal {{ member.nutritionalGoal.value == goal.value ? 'is-selected' : '' }}" data-kk-goal-card>
+                <input
+                  type="radio"
+                  name="nutritionalGoal"
+                  value="{{ goal.value }}"
+                  class="visually-hidden"
+                  {{ member.nutritionalGoal.value == goal.value ? 'checked' : '' }}
+                >
+                <strong>{{ goal.label() }}</strong>
+              </label>
+            {% endfor %}
+          </div>
+
+          <div class="kk-field">
+            <label for="onboarding-servings" class="form-label">Nombre de parts par défaut</label>
+            <input
+              type="number"
+              id="onboarding-servings"
+              name="defaultServings"
+              class="form-control"
+              min="1"
+              max="12"
+              value="{{ member.defaultServings }}"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="kk-stack" data-kk-onboarding-step="2" hidden>
+          <div>
+            <h2>Des ingrédients à bannir ?</h2>
+            <p class="kk-muted">
+              Allergie ou aversion : toute recette contenant l’un de ces ingrédients sera exclue côté serveur, même en Mode Invités.
+            </p>
+          </div>
+
+          <div class="kk-field kk-autocomplete-danger">
+            <label for="onboarding-banned-select" class="form-label">Ingrédients bannis</label>
+            <select
+              id="onboarding-banned-select"
+              name="excludedIngredientIds[]"
+              multiple
+              data-ds-autocomplete
+              data-ds-placeholder="Ex. coriandre, arachide, crevettes…"
+              data-kk-banned-select
+            >
+              {% for ing in ingredients %}
+                <option
+                  value="{{ ing.id.toRfc4122() }}"
+                  data-description="{{ ing.aisle.label() }}"
+                  {{ ing.id.toRfc4122() in member.excludedIngredientIds ? 'selected' : '' }}
+                >{{ ing.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <p class="kk-error" data-kk-onboarding-error hidden></p>
+
+        <div class="kk-onboarding-actions">
+          <button type="button" class="btn btn-ghost" data-kk-step-prev hidden>← Retour</button>
+          <button type="button" class="btn btn-primary" data-kk-step-next>Continuer →</button>
+          <button type="submit" class="btn btn-primary" data-kk-step-submit hidden>Terminer mon profil ✓</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

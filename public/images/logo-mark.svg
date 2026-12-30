@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Kookly</title>
+  <defs>
+    <linearGradient id="kk-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7C7C67"/>
+      <stop offset="0.55" stop-color="#5B5B4B"/>
+      <stop offset="1" stop-color="#2B2B22"/>
+    </linearGradient>
+    <linearGradient id="kk-bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBFBF9"/>
+      <stop offset="1" stop-color="#E8E8E3"/>
+    </linearGradient>
+    <linearGradient id="kk-leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9CA8AB"/>
+      <stop offset="1" stop-color="#4B585B"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#kk-bg)"/>
+  <path d="M4 20C4 11 11 4 20 4h24c9 0 16 7 16 16v2C44 14 22 14 4 26z" fill="#FFFFFF" fill-opacity=".14"/>
+  <path d="M24 22c-3-3 3-5 0-9M33 22c-3-3 3-5 0-9" fill="none" stroke="#FBFBF9" stroke-width="3" stroke-linecap="round" stroke-opacity=".9"/>
+  <path d="M11 30h42c0 11.5-9.4 21-21 21S11 41.5 11 30z" fill="url(#kk-bowl)"/>
+  <rect x="9" y="27" width="46" height="5" rx="2.5" fill="#FBFBF9"/>
+  <path d="M22 51h20" stroke="#D8D8D0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M41 25c0-9 6-14 15-14 0 9-5 14-15 14z" fill="url(#kk-leaf)"/>
+  <path d="M42.5 23.5l8-8" stroke="#F9FBFB" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M25 38c4 4 10 4 14 0" fill="none" stroke="#5B5B4B" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,42 @@
+{# Pagination accessible conservant les paramètres de filtre courants #}
+{% if total_pages > 1 %}
+  {% set base_params = (route_params is defined ? route_params : {})|merge(query_params is defined ? query_params : app.request.query.all) %}
+  {% set window_start = max(1, page - 2) %}
+  {% set window_end = min(total_pages, page + 2) %}
+
+  <nav aria-label="Pagination" class="kk-toolbar">
+    {% if page > 1 %}
+      <a href="{{ path(route, base_params|merge({page: page - 1})) }}" class="btn btn-outline-secondary btn-sm" rel="prev">
+        ← Précédent
+      </a>
+    {% endif %}
+
+    {% if window_start > 1 %}
+      <a href="{{ path(route, base_params|merge({page: 1})) }}" class="btn btn-ghost btn-sm">1</a>
+      {% if window_start > 2 %}
+        <span class="kk-muted" aria-hidden="true">…</span>
+      {% endif %}
+    {% endif %}
+
+    {% for p in window_start..window_end %}
+      {% if p == page %}
+        <span class="btn btn-primary btn-sm" aria-current="page">{{ p }}</span>
+      {% else %}
+        <a href="{{ path(route, base_params|merge({page: p})) }}" class="btn btn-ghost btn-sm">{{ p }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if window_end < total_pages %}
+      {% if window_end < total_pages - 1 %}
+        <span class="kk-muted" aria-hidden="true">…</span>
+      {% endif %}
+      <a href="{{ path(route, base_params|merge({page: total_pages})) }}" class="btn btn-ghost btn-sm">{{ total_pages }}</a>
+    {% endif %}
+
+    {% if page < total_pages %}
+      <a href="{{ path(route, base_params|merge({page: page + 1})) }}" class="btn btn-outline-secondary btn-sm" rel="next">
+        Suivant →
+      </a>
+    {% endif %}
+  </nav>
+{% endif %}

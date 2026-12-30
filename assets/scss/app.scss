@@ -1,0 +1,17 @@
+// ==========================================================================
+// Kookly — point d'entrée des styles (→ public/css/app.css)
+// --------------------------------------------------------------------------
+// Chargé APRÈS le design system sf-p05-design-system servi en CDN
+// (ds-icons.css, ds-ui-kit.css) : surcouche Indigo #4F46E5 + classes kk-.
+// ==========================================================================
+
+@use 'kookly-tokens';
+@use 'components/base';
+@use 'components/shell';
+@use 'components/catalog';
+@use 'components/recipe';
+@use 'components/seo';
+@use 'components/cooking';
+@use 'components/planning';
+@use 'components/admin';
+@use 'print-fridge';

@@ -1,0 +1,287 @@
+// ==========================================================================
+// Identité visuelle Kookly — Palette Olive (Primary), Gray (Secondary) & Mist
+// --------------------------------------------------------------------------
+// Typographie : Fraunces (titres éditoriaux) + Plus Jakarta Sans (UI).
+// Règle absolue (SKILL.md) : AUCUNE couleur en dur hors de ce fichier.
+// ==========================================================================
+
+:root {
+  // --- Échelles chromatiques de référence (Gray, Olive, Mist) ----------------
+  // Gray (couleur secondaire)
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5dc;
+  --color-gray-400: #99a1af;
+  --color-gray-500: #6a7282;
+  --color-gray-600: #4a5565;
+  --color-gray-700: #364153;
+  --color-gray-800: #1e2939;
+  --color-gray-900: #101828;
+  --color-gray-950: #030712;
+
+  // Olive (couleur primaire chaleureuse & organique)
+  --color-olive-50: #fbfbf9;
+  --color-olive-100: #f4f4f0;
+  --color-olive-200: #e8e8e3;
+  --color-olive-300: #d8d8d0;
+  --color-olive-400: #abab9c;
+  --color-olive-500: #7c7c67;
+  --color-olive-600: #5b5b4b;
+  --color-olive-700: #474739;
+  --color-olive-800: #2b2b22;
+  --color-olive-900: #1d1d16;
+  --color-olive-950: #0c0c09;
+
+  // Mist (couleur tertiaire minérale)
+  --color-mist-50: #f9fbfb;
+  --color-mist-100: #f1f3f3;
+  --color-mist-200: #e3e7e8;
+  --color-mist-300: #d0d6d8;
+  --color-mist-400: #9ca8ab;
+  --color-mist-500: #67787c;
+  --color-mist-600: #4b585b;
+  --color-mist-700: #394447;
+  --color-mist-800: #22292b;
+  --color-mist-900: #161b1d;
+  --color-mist-950: #090b0c;
+
+  // --- Typographie chaleureuse & éditoriale ----------------------------------
+  --ds-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --kk-font-display: 'Fraunces', 'Georgia', 'Times New Roman', serif;
+
+  // --- Rôle Primary : Olive (contraste WCAG AA 6.76:1 sur blanc) -------------
+  --ds-color-primary: var(--color-olive-600);
+  --ds-color-on-primary: #fff;
+  --ds-color-primary-container: var(--color-olive-200);
+  --ds-color-on-primary-container: var(--color-olive-900);
+  --kk-primary-hover: var(--color-olive-700);
+  --kk-indigo-accent: var(--color-olive-500);
+  --kk-gradient-primary: linear-gradient(135deg, var(--color-olive-600) 0%, var(--color-olive-700) 100%);
+  --kk-gradient-hero:
+    radial-gradient(circle at 92% 14%, rgb(124 124 103 / 16%) 0%, transparent 50%),
+    radial-gradient(circle at 8% 88%, rgb(103 120 124 / 12%) 0%, transparent 52%),
+    linear-gradient(135deg, var(--color-olive-100) 0%, var(--color-olive-50) 58%, var(--color-mist-50) 100%);
+
+  // --- Rôle Secondary : Gray (demandé explicitement) -------------------------
+  --ds-color-secondary: var(--color-gray-600);
+  --ds-color-on-secondary: #fff;
+  --ds-color-secondary-container: var(--color-gray-200);
+  --ds-color-on-secondary-container: var(--color-gray-900);
+
+  // --- Rôle Tertiary : Mist --------------------------------------------------
+  --ds-color-tertiary: var(--color-mist-600);
+  --ds-color-on-tertiary: #fff;
+  --ds-color-tertiary-container: var(--color-mist-200);
+  --ds-color-on-tertiary-container: var(--color-mist-900);
+
+  // --- Rôles sémantiques culinaires (succès, miel, info) ---------------------
+  --ds-color-success: #246b45;
+  --ds-color-success-container: #ddf3e6;
+  --ds-color-on-success-container: #0f3d24;
+  --kk-emerald: #246b45;
+  --ds-color-warning: #a15c07;
+  --ds-color-warning-container: #faefd4;
+  --ds-color-on-warning-container: #633704;
+  --kk-amber: #d9820b;
+  --ds-color-info: var(--color-mist-600);
+  --ds-color-info-container: var(--color-mist-200);
+  --ds-color-on-info-container: var(--color-mist-900);
+
+  // --- Surfaces chaudes Olive & Lin ------------------------------------------
+  --ds-surface: var(--color-olive-50);
+  --ds-surface-container-lowest: #fff;
+  --ds-surface-container-low: #fdfdfc;
+  --ds-surface-container: var(--color-olive-100);
+  --ds-surface-container-high: var(--color-olive-200);
+  --ds-surface-container-highest: var(--color-olive-300);
+  --ds-color-on-surface: var(--color-olive-900);
+  --ds-color-on-surface-variant: var(--color-gray-600);
+  --ds-color-outline: var(--color-olive-400);
+  --ds-color-outline-variant: var(--color-olive-200);
+  --ds-color-shadow: var(--color-olive-950);
+  --ds-focus-ring-color: var(--color-olive-600);
+
+  // --- Cartes, rayons & élévation --------------------------------------------
+  --kk-card-bg: #fff;
+  --kk-card-border: var(--color-olive-200);
+  --kk-card-border-hover: var(--color-olive-400);
+  --kk-surface-warm: var(--color-olive-100);
+  --kk-pill-bg: #fff;
+  --kk-overlay-pill-bg: rgb(251 251 249 / 92%);
+  --kk-overlay-pill-ink: var(--color-olive-900);
+  --kk-radius-card: 20px;
+  --kk-radius-hero: 28px;
+  --kk-radius-tile: 16px;
+  --kk-shadow-soft:
+    0 2px 6px rgb(12 12 9 / 4%),
+    0 12px 28px -12px rgb(29 29 22 / 8%);
+  --kk-shadow-hover:
+    0 16px 36px -12px rgb(71 71 57 / 18%),
+    0 6px 16px -6px rgb(29 29 22 / 10%);
+  --kk-shadow-cta: 0 10px 22px -8px rgb(71 71 57 / 38%);
+
+  // Auth & ombres
+  --kk-auth-backdrop: var(--color-olive-900);
+  --kk-auth-text-on-band: var(--color-olive-50);
+  --kk-auth-shadow: rgb(12 12 9 / 55%);
+  --kk-auth-text-shadow: rgb(12 12 9 / 45%);
+
+  // Dégradés de repli des images recettes par catégorie
+  --kk-img-main-end: var(--color-olive-200);
+  --kk-img-starter-start: #dfeee4;
+  --kk-img-starter-end: var(--color-mist-100);
+  --kk-img-dessert-start: #f5ead6;
+  --kk-img-dessert-end: var(--color-olive-100);
+  --kk-img-pastry-start: #f2e4c9;
+  --kk-img-pastry-end: #fbf5e8;
+
+  // Mode Cuisine plein écran (contraste élevé Olive Nuit)
+  --kk-cooking-bg: var(--color-olive-950);
+  --kk-cooking-surface: var(--color-olive-900);
+  --kk-cooking-border: var(--color-olive-800);
+  --kk-cooking-text: var(--color-olive-50);
+  --kk-cooking-muted: var(--color-olive-400);
+  --kk-cooking-subtle: var(--color-olive-200);
+  --kk-cooking-accent: var(--color-olive-300);
+  --kk-cooking-outline: var(--color-olive-200);
+  --kk-cooking-timer: #fcd34d;
+
+  // Feuilles d'impression A4 (papier blanc fixe indépendant du thème)
+  --kk-print-paper: #fff;
+  --kk-print-ink: var(--color-olive-950);
+  --kk-print-muted: var(--color-gray-600);
+  --kk-print-subtle: var(--color-gray-500);
+  --kk-print-border: var(--color-olive-200);
+  --kk-print-dashed: var(--color-olive-300);
+  --kk-print-checkbox: var(--color-olive-700);
+  --kk-print-primary: var(--color-olive-700);
+  --kk-print-primary-dark: var(--color-olive-900);
+  --kk-print-primary-soft: var(--color-olive-100);
+  --kk-print-primary-border: var(--color-olive-200);
+  --kk-print-row-head: var(--color-olive-50);
+  --kk-print-bake-bg: #fcf8ee;
+  --kk-print-bake-border: #ead8ad;
+}
+
+.card {
+  --card-bg: var(--kk-card-bg);
+  --card-border-color: var(--kk-card-border);
+  --card-radius: var(--kk-radius-card);
+
+  box-shadow: var(--kk-shadow-soft);
+}
+
+// Empêche le rognage des menus flottants (.custom-select-menu, .autocomplete-menu) dans tous les conteneurs
+.card:not(.kk-recipe-card):has(.custom-select, .autocomplete, [data-ds-autocomplete], select.form-select),
+.kk-filter-card {
+  overflow: visible;
+}
+
+// Élève la carte contenant un menu ouvert au-dessus des sections et cartes suivantes
+.card:has(.custom-select-trigger[aria-expanded='true'], .custom-select-menu.show, .autocomplete:focus-within, .autocomplete-menu:not([hidden])),
+.kk-filter-card:has(.custom-select-trigger[aria-expanded='true'], .custom-select-menu.show, .autocomplete:focus-within, .autocomplete-menu:not([hidden])) {
+  position: relative;
+  z-index: 30;
+}
+
+// Élève le contrôle actif au-dessus des autres champs frères dans un même formulaire
+.custom-select:has(.custom-select-trigger[aria-expanded='true'], .custom-select-menu.show),
+.autocomplete:focus-within,
+.autocomplete:has(.autocomplete-menu:not([hidden])),
+.kk-filter-row:has(.custom-select-trigger[aria-expanded='true'], .custom-select-menu.show, .autocomplete:focus-within),
+.kk-field:has(.custom-select-trigger[aria-expanded='true'], .custom-select-menu.show, .autocomplete:focus-within) {
+  position: relative;
+  z-index: 35;
+}
+
+.autocomplete-menu {
+  overflow-x: hidden;
+  z-index: 45;
+}
+
+.custom-select-menu {
+  z-index: 45;
+}
+
+.btn-primary,
+.btn-solid-primary {
+  background-image: var(--kk-gradient-primary);
+  border-color: transparent;
+  box-shadow: var(--kk-shadow-cta);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-solid-primary:hover:not(:disabled) {
+  --btn-bg: var(--kk-primary-hover);
+
+  background-image: none;
+  background-color: var(--kk-primary-hover);
+}
+
+// --------------------------------------------------------------------------
+// Thème sombre (<html data-ui-theme="dark">) — Olive Nuit & Gray Secondaire
+// --------------------------------------------------------------------------
+:root[data-ui-theme='dark'] {
+  color-scheme: dark;
+
+  --ds-color-primary: var(--color-olive-300);
+  --ds-color-on-primary: var(--color-olive-950);
+  --ds-color-primary-container: var(--color-olive-800);
+  --ds-color-on-primary-container: var(--color-olive-100);
+  --kk-primary-hover: var(--color-olive-200);
+  --kk-gradient-primary: linear-gradient(135deg, var(--color-olive-300) 0%, var(--color-olive-400) 100%);
+  --kk-gradient-hero:
+    radial-gradient(circle at 90% 15%, rgb(124 124 103 / 22%) 0%, transparent 50%),
+    radial-gradient(circle at 10% 85%, rgb(103 120 124 / 18%) 0%, transparent 52%),
+    linear-gradient(135deg, var(--color-olive-900) 0%, var(--color-olive-950) 68%, var(--color-mist-900) 100%);
+  --ds-color-secondary: var(--color-gray-300);
+  --ds-color-on-secondary: var(--color-gray-950);
+  --ds-color-secondary-container: var(--color-gray-800);
+  --ds-color-on-secondary-container: var(--color-gray-100);
+  --ds-color-tertiary: var(--color-mist-300);
+  --ds-color-on-tertiary: var(--color-mist-950);
+  --ds-color-tertiary-container: var(--color-mist-800);
+  --ds-color-on-tertiary-container: var(--color-mist-100);
+  --ds-color-success: #6ee7b7;
+  --ds-color-success-container: #133b26;
+  --ds-color-on-success-container: #dcfce7;
+  --ds-color-warning: #fbbf24;
+  --ds-color-warning-container: #4a300a;
+  --ds-color-on-warning-container: #fef3c7;
+  --ds-color-info: var(--color-mist-300);
+  --ds-color-info-container: var(--color-mist-800);
+  --ds-color-on-info-container: var(--color-mist-100);
+  --ds-surface: var(--color-olive-950);
+  --ds-surface-container-lowest: #080806;
+  --ds-surface-container-low: #14140f;
+  --ds-surface-container: var(--color-olive-900);
+  --ds-surface-container-high: var(--color-olive-800);
+  --ds-surface-container-highest: var(--color-olive-700);
+  --ds-color-on-surface: var(--color-olive-100);
+  --ds-color-on-surface-variant: var(--color-gray-400);
+  --ds-color-outline: var(--color-olive-500);
+  --ds-color-outline-variant: var(--color-olive-800);
+  --ds-focus-ring-color: var(--color-olive-300);
+  --kk-card-bg: var(--color-olive-900);
+  --kk-card-border: var(--color-olive-800);
+  --kk-card-border-hover: var(--color-olive-600);
+  --kk-surface-warm: var(--color-olive-800);
+  --kk-pill-bg: var(--color-olive-800);
+  --kk-overlay-pill-bg: rgb(29 29 22 / 88%);
+  --kk-overlay-pill-ink: var(--color-olive-50);
+  --kk-shadow-soft:
+    0 4px 16px rgb(0 0 0 / 38%),
+    0 0 0 1px rgb(251 251 249 / 5%);
+  --kk-shadow-hover:
+    0 16px 36px -10px rgb(0 0 0 / 58%),
+    0 0 0 1px rgb(216 216 208 / 22%);
+  --kk-shadow-cta: 0 10px 24px -8px rgb(0 0 0 / 45%);
+  --kk-img-main-end: var(--color-olive-800);
+  --kk-img-starter-start: #12291d;
+  --kk-img-starter-end: var(--color-mist-900);
+  --kk-img-dessert-start: #332613;
+  --kk-img-dessert-end: var(--color-olive-900);
+  --kk-img-pastry-start: #382811;
+  --kk-img-pastry-end: #241b0d;
+}
